@@ -35,7 +35,7 @@ variant en-maxtext en en_US accessibility-extra-extra-extra-large light
 
 if ls flows/*.yaml > /dev/null 2>&1; then
   curl -fsSL https://get.maestro.mobile.dev | bash > /dev/null
-  export PATH="$PATH:$HOME/.maestro/bin"
+  export PATH="$PATH:$HOME/.maestro/bin" MAESTRO_DRIVER_STARTUP_TIMEOUT=900000   # the runner needs about 4 min to start the iOS driver
   xcrun simctl ui "$UDID" content_size large
   xcrun simctl ui "$UDID" appearance light
   PHONE=$(printf %s "$TEST_PHONE" | tr -dc 0-9 | sed -E 's/^(20)?0?//')   # the app adds +20 itself
