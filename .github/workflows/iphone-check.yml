@@ -1,0 +1,63 @@
+# Opens the 5argny Simulator build on an iPhone Simulator and saves screenshots and a video.
+# No app code here: the build is downloaded from a short-lived link in the APP_URL secret.
+# Results are encrypted with the owner's age key before upload, so this public repo never exposes them.
+name: iPhone check
+
+on:
+  workflow_dispatch:
+    inputs:
+      device:
+        description: Simulator device type
+        default: iPhone 16
+
+permissions:
+  contents: read
+
+jobs:
+  iphone:
+    runs-on: macos-15
+    timeout-minutes: 40
+    env:
+      BUNDLE_ID: com.khargny.app
+      AGE_RECIPIENT: age18kh9hhnn85xe6vc92knu4dzrhmj24uhtql9ylecvx8gk68e45agsgm5tm3
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Get the app build
+        env:
+          APP_URL: ${{ secrets.APP_URL }}
+        run: |
+          curl -fsSL "$APP_URL" -o app.tar.gz
+          mkdir app && tar -xzf app.tar.gz -C app
+          APP=$(find app -maxdepth 3 -name '*.app' -type d | head -1)
+          test -n "$APP" || { echo "no .app in the build"; exit 1; }
+          echo "APP=$APP" >> "$GITHUB_ENV"
+
+      - name: Boot the iPhone
+        run: |
+          UDID=$(xcrun simctl create check "${{ inputs.device }}")
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b > /dev/null
+          xcrun simctl install "$UDID" "$APP"
+          xcrun simctl privacy "$UDID" grant location "$BUNDLE_ID" || true
+          xcrun simctl privacy "$UDID" grant photos "$BUNDLE_ID" || true
+          xcrun simctl location "$UDID" set 30.0444,31.2357 || true   # Cairo
+
+      - name: Walk the variants
+        run: bash scripts/walk.sh
+
+      - name: Encrypt the results
+        if: always()
+        run: |
+          brew install age > /dev/null
+          mkdir -p out
+          tar -czf - out | age -r "$AGE_RECIPIENT" > results.tar.gz.age
+          ls -l results.tar.gz.age
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: results
+          path: results.tar.gz.age
+          retention-days: 3
