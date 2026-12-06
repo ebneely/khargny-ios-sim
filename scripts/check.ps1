@@ -37,5 +37,6 @@ $dir = Join-Path $env:TEMP "khargny-ios-sim\$id"
 New-Item -ItemType Directory -Force $dir | Out-Null
 gh run download $id -R $Repo -n results -D $dir
 age -d -i $Key -o "$dir\results.tar.gz" "$dir\results.tar.gz.age"
-& "$env:WINDIRSystem32	ar.exe" -xzf "$diresults.tar.gz" -C $dir   # Git tar misreads C: paths
+& "$env:WINDIR\System32\tar.exe" -xzf "$dir\results.tar.gz" -C $dir   # Git tar misreads C: paths
+esults.tar.gz" -C $dir   # Git tar misreads C: paths
 "run ok=$ok  results: $dir\out"
