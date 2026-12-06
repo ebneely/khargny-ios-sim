@@ -23,7 +23,7 @@ $exp = [DateTimeOffset]::UtcNow.AddHours(2).ToUnixTimeSeconds()
 $pub = Invoke-RestMethod -Method Post -Headers ($cm + @{ 'Content-Type' = 'application/json' }) `
   -Uri "https://api.codemagic.io/artifacts/$secure/public-url" -Body (@{ expiresAt = $exp } | ConvertTo-Json)
 $pub.url | gh secret set APP_URL -R $Repo                 # piped, never echoed
-"build $BuildId ($($b.branch) $($b.commit.commitHash.Substring(0,7))), link valid 2 h"
+"build $BuildId ($($b.branch)), link valid 2 h"
 
 $before = Get-Date
 gh workflow run iphone-check.yml -R $Repo -f device="$Device"
