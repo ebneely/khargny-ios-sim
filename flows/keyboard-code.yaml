@@ -1,5 +1,7 @@
 # Sign up on a fresh install and screenshot the SMS code box with the on-screen keyboard open (bug B47-4).
 # Env: PHONE (10 digits, no +20), EMAIL, PASSWORD. The account is never created: the code is never entered.
+# The sign-up sheet is not in the iOS accessibility tree (run 2), so its fields are tapped by screen position (iPhone 16),
+# with the keyboard hidden between fields so the sheet is back where the positions were measured.
 appId: com.khargny.app
 ---
 - launchApp:
@@ -25,37 +27,42 @@ appId: com.khargny.app
     visible: "Create account"
     timeout: 30000
 - tapOn: "Create account"
-- extendedWaitUntil:
-    visible: "Full name"
-    timeout: 20000
-- tapOn: "Full name"
+- evalScript: ${ var t = Date.now(); while (Date.now() - t < 3000) {} }
+- tapOn:
+    point: 50%,37%
 - inputText: "Sim Keyboard"
-- tapOn: "Email"
+- takeScreenshot: kb-name
+- hideKeyboard
+- evalScript: ${ var t = Date.now(); while (Date.now() - t < 1500) {} }
+- tapOn:
+    point: 50%,46%
 - inputText: ${EMAIL}
-- tapOn: "Mobile number"
+- hideKeyboard
+- evalScript: ${ var t = Date.now(); while (Date.now() - t < 1500) {} }
+- tapOn:
+    point: 50%,54.6%
 - inputText: ${PHONE}
 - takeScreenshot: kb-phone
-- tapOn: "Password"
+- hideKeyboard
+- evalScript: ${ var t = Date.now(); while (Date.now() - t < 1500) {} }
+- tapOn:
+    point: 50%,63%
 - inputText: ${PASSWORD}
+- hideKeyboard
+- evalScript: ${ var t = Date.now(); while (Date.now() - t < 1500) {} }
 - tapOn:
-    text: "Not Now"
-    optional: true
-- tapOn: "Confirm password"
+    point: 50%,74%
 - inputText: ${PASSWORD}
+- hideKeyboard
+- evalScript: ${ var t = Date.now(); while (Date.now() - t < 1500) {} }
 - tapOn:
-    text: "Not Now"
-    optional: true
+    point: 12%,79.6%
+- takeScreenshot: kb-form-ready
 - tapOn:
-    text: "I accept the terms and conditions"
-    index: 0
-- tapOn: "Send code"
-- extendedWaitUntil:
-    visible: "Code from the SMS"
-    timeout: 30000
+    point: 50%,93.8%
+- evalScript: ${ var t = Date.now(); while (Date.now() - t < 8000) {} }
 - takeScreenshot: kb-code
 - evalScript: ${ var t = Date.now(); while (Date.now() - t < 3000) {} }
 - takeScreenshot: kb-code-3s
-- tapOn:
-    id: "verify-code"
 - inputText: "1"
 - takeScreenshot: kb-code-typed
