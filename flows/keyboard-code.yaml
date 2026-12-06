@@ -1,7 +1,7 @@
 # Sign up on a fresh install and screenshot the SMS code box with the on-screen keyboard open (bug B47-4).
 # Env: PHONE (10 digits, no +20), EMAIL, PASSWORD. The account is never created: the code is never entered.
 # The sign-up sheet is not in the iOS accessibility tree (run 2), so its fields are tapped by screen position (iPhone 16),
-# with the keyboard hidden between fields so the sheet is back where the positions were measured.
+# with Return pressed between fields (RN single-line inputs blur on submit; Maestro hideKeyboard fails on this sheet).
 appId: com.khargny.app
 ---
 - launchApp:
@@ -32,28 +32,28 @@ appId: com.khargny.app
     point: 50%,37%
 - inputText: "Sim Keyboard"
 - takeScreenshot: kb-name
-- hideKeyboard
+- pressKey: Enter
 - evalScript: ${ var t = Date.now(); while (Date.now() - t < 1500) {} }
 - tapOn:
     point: 50%,46%
 - inputText: ${EMAIL}
-- hideKeyboard
+- pressKey: Enter
 - evalScript: ${ var t = Date.now(); while (Date.now() - t < 1500) {} }
 - tapOn:
     point: 50%,54.6%
 - inputText: ${PHONE}
 - takeScreenshot: kb-phone
-- hideKeyboard
+- pressKey: Enter
 - evalScript: ${ var t = Date.now(); while (Date.now() - t < 1500) {} }
 - tapOn:
     point: 50%,63%
 - inputText: ${PASSWORD}
-- hideKeyboard
+- pressKey: Enter
 - evalScript: ${ var t = Date.now(); while (Date.now() - t < 1500) {} }
 - tapOn:
     point: 50%,74%
 - inputText: ${PASSWORD}
-- hideKeyboard
+- pressKey: Enter
 - evalScript: ${ var t = Date.now(); while (Date.now() - t < 1500) {} }
 - tapOn:
     point: 12%,79.6%
