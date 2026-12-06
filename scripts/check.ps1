@@ -16,7 +16,7 @@ if (-not $BuildId) {
   if (-not $BuildId) { throw 'no finished ios-simulator build on Codemagic' }
 }
 $b = (Invoke-RestMethod -Headers $cm -Uri "https://api.codemagic.io/builds/$BuildId").build
-$art = $b.artefacts | ? name -like '*sim*.tar.gz' | Select -First 1
+$art = @($b.artefacts | ? name -like '*sim*.tar.gz') + @($b.artefacts | ? name -like '*.zip') | Select -First 1
 if (-not $art) { throw "build $BuildId has no simulator artifact" }
 $secure = ($art.url -split '/artifacts/', 2)[1]
 $exp = [DateTimeOffset]::UtcNow.AddHours(2).ToUnixTimeSeconds()

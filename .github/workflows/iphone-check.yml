@@ -27,8 +27,11 @@ jobs:
         env:
           APP_URL: ${{ secrets.APP_URL }}
         run: |
-          curl -fsSL "$APP_URL" -o app.tar.gz
-          mkdir app && tar -xzf app.tar.gz -C app
+          curl -fsSL "$APP_URL" -o app.bin
+          mkdir app
+          # Codemagic may wrap the artifact in a zip; the Simulator build itself is a .tar.gz holding the .app
+          if unzip -tq app.bin > /dev/null 2>&1; then unzip -q app.bin -d app; else tar -xzf app.bin -C app; fi
+          find app -name '*.tar.gz' -exec tar -xzf {} -C app \;
           APP=$(find app -maxdepth 3 -name '*.app' -type d | head -1)
           test -n "$APP" || { echo "no .app in the build"; exit 1; }
           echo "APP=$APP" >> "$GITHUB_ENV"
