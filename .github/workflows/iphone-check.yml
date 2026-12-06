@@ -9,6 +9,10 @@ on:
       device:
         description: Simulator device type
         default: iPhone 16
+      flows_only:
+        description: Skip the variant screenshots and video; run only the Maestro flows
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -53,6 +57,7 @@ jobs:
           TEST_PHONE: ${{ secrets.TEST_PHONE }}
           TEST_EMAIL: ${{ secrets.TEST_EMAIL }}
           TEST_PASSWORD: ${{ secrets.TEST_PASSWORD }}
+          FLOWS_ONLY: ${{ inputs.flows_only }}
         run: bash scripts/walk.sh
 
       - name: Encrypt the results

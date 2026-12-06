@@ -5,8 +5,11 @@ set -u
 mkdir -p out
 EXE=$(plutil -extract CFBundleExecutable raw "$APP/Info.plist")
 
-xcrun simctl io "$UDID" recordVideo --codec=h264 --force out/run.mp4 > /dev/null 2>&1 &
-REC=$!
+REC=
+if [ "${FLOWS_ONLY:-false}" != true ]; then   # $! must be recordVideo itself so kill -INT finalizes the video
+  xcrun simctl io "$UDID" recordVideo --codec=h264 --force out/run.mp4 > /dev/null 2>&1 &
+  REC=$!
+fi
 xcrun simctl spawn "$UDID" log stream --style compact --predicate "process == \"$EXE\" OR ((process == \"runningboardd\" OR process == \"SpringBoard\" OR process == \"ReportCrash\") AND eventMessage CONTAINS[c] \"khargny\")" > out/app.log 2>&1 &
 LOG=$!
 
@@ -23,6 +26,7 @@ variant() { # name lang locale content_size appearance
   echo "variant $1 done"
 }
 
+if [ "${FLOWS_ONLY:-false}" != true ]; then
 # first: one launch with the app's own stdout/stderr (a JS or native fatal prints here)
 xcrun simctl launch --console-pty "$UDID" "$BUNDLE_ID" > out/console.txt 2>&1 &
 CON=$!
@@ -32,6 +36,7 @@ variant en-light   en en_US large light
 variant ar-light   ar ar_EG large light
 variant ar-dark    ar ar_EG large dark
 variant en-maxtext en en_US accessibility-extra-extra-extra-large light
+fi
 
 if ls flows/*.yaml > /dev/null 2>&1; then
   curl -fsSL https://get.maestro.mobile.dev | bash > /dev/null
@@ -43,6 +48,6 @@ if ls flows/*.yaml > /dev/null 2>&1; then
     && echo "maestro flows passed" || echo "maestro flows failed (details in the encrypted results)"
 fi
 
-kill -INT "$REC" 2> /dev/null; kill "$LOG" 2> /dev/null; wait 2> /dev/null
+[ -n "$REC" ] && kill -INT "$REC" 2> /dev/null; kill "$LOG" 2> /dev/null; wait 2> /dev/null
 mkdir -p out/crash; cp ~/Library/Logs/DiagnosticReports/*5argny* ~/Library/Logs/DiagnosticReports/*.ips out/crash/ 2> /dev/null; ls out/crash | wc -l | xargs echo "crash reports:"
 ls out | wc -l | xargs echo "files saved:"
