@@ -38,6 +38,7 @@ jobs:
 
       - name: Boot the iPhone
         run: |
+          defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false   # show the on-screen keyboard
           UDID=$(xcrun simctl create check "${{ inputs.device }}")
           echo "UDID=$UDID" >> "$GITHUB_ENV"
           xcrun simctl boot "$UDID"
@@ -48,6 +49,10 @@ jobs:
           xcrun simctl location "$UDID" set 30.0444,31.2357 || true   # Cairo
 
       - name: Walk the variants
+        env:
+          TEST_PHONE: ${{ secrets.TEST_PHONE }}
+          TEST_EMAIL: ${{ secrets.TEST_EMAIL }}
+          TEST_PASSWORD: ${{ secrets.TEST_PASSWORD }}
         run: bash scripts/walk.sh
 
       - name: Encrypt the results

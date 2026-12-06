@@ -1,0 +1,61 @@
+# Sign up on a fresh install and screenshot the SMS code box with the on-screen keyboard open (bug B47-4).
+# Env: PHONE (10 digits, no +20), EMAIL, PASSWORD. The account is never created: the code is never entered.
+appId: com.khargny.app
+---
+- launchApp:
+    clearState: true
+- tapOn:
+    text: "Allow While Using App"
+    optional: true
+- extendedWaitUntil:
+    visible: "Skip"
+    timeout: 60000
+- tapOn: "Skip"
+- tapOn:
+    text: "Don’t Allow"
+    optional: true
+- tapOn:
+    text: "Allow While Using App"
+    optional: true
+- extendedWaitUntil:
+    visible: "Account"
+    timeout: 30000
+- tapOn: "Account"
+- extendedWaitUntil:
+    visible: "Create account"
+    timeout: 30000
+- tapOn: "Create account"
+- extendedWaitUntil:
+    visible: "Full name"
+    timeout: 20000
+- tapOn: "Full name"
+- inputText: "Sim Keyboard"
+- tapOn: "Email"
+- inputText: ${EMAIL}
+- tapOn: "Mobile number"
+- inputText: ${PHONE}
+- takeScreenshot: kb-phone
+- tapOn: "Password"
+- inputText: ${PASSWORD}
+- tapOn:
+    text: "Not Now"
+    optional: true
+- tapOn: "Confirm password"
+- inputText: ${PASSWORD}
+- tapOn:
+    text: "Not Now"
+    optional: true
+- tapOn:
+    text: "I accept the terms and conditions"
+    index: 0
+- tapOn: "Send code"
+- extendedWaitUntil:
+    visible: "Code from the SMS"
+    timeout: 30000
+- takeScreenshot: kb-code
+- evalScript: ${ var t = Date.now(); while (Date.now() - t < 3000) {} }
+- takeScreenshot: kb-code-3s
+- tapOn:
+    id: "verify-code"
+- inputText: "1"
+- takeScreenshot: kb-code-typed
