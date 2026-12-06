@@ -55,7 +55,7 @@ jobs:
         run: |
           brew install age > /dev/null
           mkdir -p out
-          tar -czf - out | age -r "$AGE_RECIPIENT" > results.tar.gz.age
+          COPYFILE_DISABLE=1 tar --exclude="._*" -czf - out | age -r "$AGE_RECIPIENT" > results.tar.gz.age
           ls -l results.tar.gz.age
 
       - uses: actions/upload-artifact@v4
