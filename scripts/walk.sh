@@ -7,7 +7,7 @@ EXE=$(plutil -extract CFBundleExecutable raw "$APP/Info.plist")
 
 xcrun simctl io "$UDID" recordVideo --codec=h264 --force out/run.mp4 > /dev/null 2>&1 &
 REC=$!
-xcrun simctl spawn "$UDID" log stream --style compact --predicate "process == \"$EXE\"" > out/app.log 2>&1 &
+xcrun simctl spawn "$UDID" log stream --style compact --predicate "process == \"$EXE\" OR ((process == \"runningboardd\" OR process == \"SpringBoard\" OR process == \"ReportCrash\") AND eventMessage CONTAINS[c] \"khargny\")" > out/app.log 2>&1 &
 LOG=$!
 
 shot() { xcrun simctl io "$UDID" screenshot "out/$1.png" > /dev/null 2>&1 || echo "screenshot $1 failed"; }
@@ -22,6 +22,11 @@ variant() { # name lang locale content_size appearance
   sleep 15; shot "$1-30s"
   echo "variant $1 done"
 }
+
+# first: one launch with the app's own stdout/stderr (a JS or native fatal prints here)
+xcrun simctl launch --console-pty "$UDID" "$BUNDLE_ID" > out/console.txt 2>&1 &
+CON=$!
+sleep 20; kill "$CON" 2> /dev/null
 
 variant en-light   en en_US large light
 variant ar-light   ar ar_EG large light
@@ -38,4 +43,5 @@ if ls flows/*.yaml > /dev/null 2>&1; then
 fi
 
 kill -INT "$REC" 2> /dev/null; kill "$LOG" 2> /dev/null; wait 2> /dev/null
+mkdir -p out/crash; cp ~/Library/Logs/DiagnosticReports/*5argny* ~/Library/Logs/DiagnosticReports/*.ips out/crash/ 2> /dev/null; ls out/crash | wc -l | xargs echo "crash reports:"
 ls out | wc -l | xargs echo "files saved:"
