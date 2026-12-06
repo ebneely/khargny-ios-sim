@@ -40,7 +40,7 @@ appId: com.khargny.app
 - pressKey: Enter
 - evalScript: ${ var t = Date.now(); while (Date.now() - t < 1500) {} }
 - tapOn:
-    point: 50%,54.6%
+    point: 50%,55%
 - inputText: ${PHONE}
 - takeScreenshot: kb-phone
 - pressKey: Enter
@@ -56,10 +56,10 @@ appId: com.khargny.app
 - pressKey: Enter
 - evalScript: ${ var t = Date.now(); while (Date.now() - t < 1500) {} }
 - tapOn:
-    point: 12%,79.6%
+    point: 12%,80%
 - takeScreenshot: kb-form-ready
 - tapOn:
-    point: 50%,93.8%
+    point: 50%,94%
 - evalScript: ${ var t = Date.now(); while (Date.now() - t < 8000) {} }
 - takeScreenshot: kb-code
 - evalScript: ${ var t = Date.now(); while (Date.now() - t < 3000) {} }
