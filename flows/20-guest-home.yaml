@@ -22,7 +22,8 @@ appId: com.khargny.app
     visible: "City"
     timeout: 15000
 - takeScreenshot: guest-home-surprise-where
-- tapOn: "All Egypt"
+# the sheet row reads "All Egypt, <count>"; the bare "All Egypt" is the page's chip behind the sheet
+- tapOn: "All Egypt, .*"
 - extendedWaitUntil:
     visible: "Mood, Any mood"
     timeout: 15000
