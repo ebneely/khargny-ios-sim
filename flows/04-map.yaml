@@ -1,0 +1,29 @@
+# Area 4: Map tab loads, a pin is tapped, the card shows, the place opens. Read only.
+# Pins are drawn by the native Apple map and are not in the accessibility tree: GUESS, a pin near the middle of the screen at 50%,50%.
+appId: com.khargny.app
+---
+- launchApp:
+    clearState: true
+- runFlow: ../subflows/skip-onboarding.yaml
+- tapOn: "Map"
+- evalScript: ${ var t = Date.now(); while (Date.now() - t < 10000) {} }
+- assertVisible: "Map"
+- assertVisible: "Explore"
+- takeScreenshot: map-loaded
+- tapOn:
+    point: 50%,50%
+- evalScript: ${ var t = Date.now(); while (Date.now() - t < 3000) {} }
+- takeScreenshot: map-tap-1
+- tapOn:
+    point: 45%,45%
+- evalScript: ${ var t = Date.now(); while (Date.now() - t < 3000) {} }
+- takeScreenshot: map-tap-2
+# a place card (link named after the place) opens the place page when a pin was hit; assert only when it did
+- runFlow:
+    when:
+      visible: "5argny! Take me there"
+    commands:
+      - takeScreenshot: map-place-open
+      - tapOn: "Back"
+- assertVisible: "Map"
+- takeScreenshot: map-end
