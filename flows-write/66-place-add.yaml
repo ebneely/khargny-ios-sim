@@ -21,24 +21,24 @@ appId: com.khargny.app
           timeout: 20000
       - tapOn: "My place isn.t listed"
       - tapOn:
-          text: "Place name"
+          text: "Place name.*"
           below: "Place name"
       - inputText: "Flow check place"
       - pressKey: Enter
       - tapOn: "City: Choose the city"
       - extendedWaitUntil:
-          visible: "Search cities"
+          visible: "Search cities.*"
           timeout: 20000
-      - tapOn: "Search cities"
+      - tapOn: "Search cities.*"
       # a part of the name, so the search box itself is not the match
       - inputText: "cair"
       - tapOn: "Cairo"
       - runFlow: ../subflows/pause.yaml
       - runFlow:
           when:
-            visible: "Search areas"
+            visible: "Search areas.*"
           commands:
-            - tapOn: "Search areas"
+            - tapOn: "Search areas.*"
             - inputText: "maad"
             - tapOn: "Maadi"
       - scrollUntilVisible:
@@ -46,7 +46,7 @@ appId: com.khargny.app
           centerElement: true
           timeout: 30000
       - tapOn:
-          text: "Google Maps link"
+          text: "Google Maps link.*"
           below: "Google Maps link"
       - inputText: "https://maps.app.goo.gl/flowcheck"
       - pressKey: Enter
@@ -56,11 +56,8 @@ appId: com.khargny.app
           timeout: 30000
       - tapOn: "Activity: Choose the activity"
       - runFlow: ../subflows/pause.yaml
-      # activity names are the team's data: the first row under the search box
-      - tapOn:
-          text: ".+"
-          below: "Search activities"
-          index: 0
+      # the sheet has a search box only with more than 7 activities, so pick one by name
+      - tapOn: "Cafes"
       - assertNotVisible: "Activity: Choose the activity"
       - scrollUntilVisible:
           element: "Send request"
