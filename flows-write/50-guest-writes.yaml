@@ -10,12 +10,16 @@ appId: com.khargny.app
 - tapOn: "Love"
 - tapOn: "Save"
 - extendedWaitUntil:
-    visible: "Saved"
+    visible:
+      text: "Save"
+      selected: true
     timeout: 15000
 - takeScreenshot: guest-place-saved
 - tapOn: "Save"
 - extendedWaitUntil:
-    visible: "Removed from saved"
+    visible:
+      text: "Save"
+      selected: false
     timeout: 15000
 - takeScreenshot: guest-place-unsaved
 # correction, sent
@@ -35,14 +39,16 @@ appId: com.khargny.app
     timeout: 20000
 - tapOn: "Something else"
 - scrollUntilVisible:
-    element: "Tell us what's wrong"
+    element: "Tell us what's wrong .*"
     centerElement: true
     timeout: 20000
 - tapOn:
-    text: "Tell us what's wrong"
+    text: "Tell us what's wrong .*"
     index: 0
 - inputText: "Flow check correction from the iPhone"
-- tapOn: "Send to our team"
+- tapOn:
+    text: "Send to our team"
+    waitToSettleTimeoutMs: 300
 - extendedWaitUntil:
     visible: "Thanks. Our team will check it"
     timeout: 30000
@@ -60,12 +66,16 @@ appId: com.khargny.app
     commands:
       - tapOn: "Save .*"
       - extendedWaitUntil:
-          visible: "Collection saved. Find it in Saved"
+          visible:
+            text: "Save .*"
+            selected: true
           timeout: 15000
       - takeScreenshot: guest-collection-saved
       - tapOn: "Save .*"
       - extendedWaitUntil:
-          visible: "Removed from Saved"
+          notVisible:
+            text: "Save .*"
+            selected: true
           timeout: 15000
 # report the trip
 - runFlow: ../subflows/open-trip.yaml
@@ -74,7 +84,9 @@ appId: com.khargny.app
 - extendedWaitUntil:
     visible: "What is wrong\\?"
     timeout: 15000
-- tapOn: "Something else"
+- tapOn:
+    text: "Something else"
+    waitToSettleTimeoutMs: 300
 - extendedWaitUntil:
     visible: "Thanks. Our team will look at it"
     timeout: 20000
@@ -92,12 +104,10 @@ appId: com.khargny.app
     timeout: 15000
 - tapOn: "An idea"
 - scrollUntilVisible:
-    element: "What you did and what you saw|Tell us more"
+    element: "What happened\\? What.*"
     centerElement: true
     timeout: 20000
-- tapOn:
-    below: "Tell us more"
-    index: 0
+- tapOn: "What happened\\? What.*"
 - inputText: "Flow check report from the iPhone"
 - tapOn: "Send to our team"
 - runFlow: ../subflows/pause.yaml
@@ -117,16 +127,16 @@ appId: com.khargny.app
     centerElement: true
     timeout: 20000
 - tapOn:
-    text: "Email"
+    text: "Email.*"
     below: "Email"
 - inputText: ${EMAIL}
 - pressKey: Enter
 - scrollUntilVisible:
-    element: "At least 10 characters"
+    element: "At least 10 characters .*"
     centerElement: true
     timeout: 20000
 - tapOn:
-    text: "At least 10 characters"
+    text: "At least 10 characters .*"
     index: 0
 - inputText: "Flow check message from the iPhone"
 - tapOn: "Send message"
