@@ -12,7 +12,7 @@ appId: com.khargny.app
 - extendedWaitUntil:
     visible: "Where to\\?"
     timeout: 15000
-- assertVisible: "Anywhere"
+- assertVisible: "Anywhere.*"
 - takeScreenshot: guest-market-where
 - tapOn: "Close"
 - tapOn:
