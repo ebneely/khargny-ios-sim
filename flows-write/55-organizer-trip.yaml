@@ -17,7 +17,9 @@ appId: com.khargny.app
           element: "Cancel this trip"
           centerElement: true
           timeout: 40000
-      - tapOn: "Cancel this trip"
+      - tapOn:
+          text: "Cancel this trip"
+          waitToSettleTimeoutMs: 300
       - extendedWaitUntil:
           visible: "Trip cancelled"
           timeout: 30000
@@ -64,21 +66,12 @@ appId: com.khargny.app
     visible: "Search for a destination"
     timeout: 20000
 - runFlow: ../subflows/pause.yaml
-# destination names are the team's data: tap the first row by position, a little lower until the sheet closes
+# destination names are the team's data: tap the first row by position (rows start right under the search box)
 - tapOn:
-    point: 50%,38%
-- runFlow:
-    when:
-      visible: "Search for a destination"
-    commands:
-      - tapOn:
-          point: 50%,44%
-- runFlow:
-    when:
-      visible: "Search for a destination"
-    commands:
-      - tapOn:
-          point: 50%,50%
+    point: 50%,35%
+- extendedWaitUntil:
+    notVisible: "Search for a destination"
+    timeout: 15000
 - assertNotVisible: "Destination: Choose the destination"
 - scrollUntilVisible:
     element: "Start: .*"
@@ -112,7 +105,9 @@ appId: com.khargny.app
     text: "Description"
     below: "Description"
 - inputText: "Made by the iPhone flow check."
-- tapOn: "Save"
+- tapOn:
+    text: "Save"
+    waitToSettleTimeoutMs: 300
 - extendedWaitUntil:
     visible: "Saved"
     timeout: 40000
@@ -128,10 +123,12 @@ appId: com.khargny.app
     centerElement: true
     timeout: 40000
 - tapOn:
-    text: "Seats"
+    text: "Seats.*"
     below: "Seats"
 - inputText: "0"
-- tapOn: "Save"
+- tapOn:
+    text: "Save"
+    waitToSettleTimeoutMs: 300
 - extendedWaitUntil:
     visible: "Saved"
     timeout: 40000
@@ -145,7 +142,9 @@ appId: com.khargny.app
     element: "Cancel this trip"
     centerElement: true
     timeout: 40000
-- tapOn: "Cancel this trip"
+- tapOn:
+    text: "Cancel this trip"
+    waitToSettleTimeoutMs: 300
 - extendedWaitUntil:
     visible: "Trip cancelled"
     timeout: 30000
