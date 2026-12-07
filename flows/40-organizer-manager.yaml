@@ -53,11 +53,13 @@ appId: com.khargny.app
 - takeScreenshot: organizer-trip-dates
 - tapOn: "Close"
 - scrollUntilVisible:
-    element: "Departure time \\(optional\\).*"
+    element: "Departure time \\(optional\\) .+"
     centerElement: true
     timeout: 20000
-- tapOn: "Departure time \\(optional\\).*"
-- runFlow: ../subflows/pause.yaml
+- tapOn: "Departure time \\(optional\\) .+"
+- extendedWaitUntil:
+    visible: "Minute"
+    timeout: 15000
 - takeScreenshot: organizer-trip-time-picker
 - tapOn: "Close"
 - scrollUntilVisible:
