@@ -1,0 +1,65 @@
+# Area 8: Arabic run: switch the language on Account, then Home, Marketplace, a trip page and Account, one screenshot each
+# (RTL layout). Read only. The language is kept on the device, so the flow puts it back to English at the end.
+# Area 9 (Dynamic Type): Maestro cannot set the text size, so it is not a flow; scripts/walk.sh already screenshots the app at
+# accessibility-extra-extra-extra-large (variant en-maxtext).
+appId: com.khargny.app
+---
+- launchApp:
+    clearState: true
+- runFlow: ../subflows/skip-onboarding.yaml
+- tapOn: "Account"
+- extendedWaitUntil:
+    visible: "Language"
+    timeout: 30000
+- scrollUntilVisible:
+    element: "العربية"
+    timeout: 20000
+- tapOn: "العربية"
+- extendedWaitUntil:
+    visible: "حسابي"
+    timeout: 20000
+- assertVisible: "اللغة"
+- takeScreenshot: ar-account
+# Home
+- tapOn: "الرئيسية"
+- assertVisible: "استكشف"
+- assertVisible: "الخريطة"
+- assertVisible: "قريب منك"
+- takeScreenshot: ar-home
+- scroll
+- takeScreenshot: ar-home-scroll
+# Marketplace and a trip page
+- tapOn: "السوق"
+- extendedWaitUntil:
+    visible: "الرحلات"
+    timeout: 60000
+- assertVisible: "الشات"
+- assertVisible: "الكل"
+- assertVisible: "الموثّقين بس"
+- takeScreenshot: ar-market
+- tapOn:
+    text: "Test"
+    optional: true
+- runFlow:
+    when:
+      notVisible: "كلم صاحب الرحلة"
+    commands:
+      - tapOn:
+          point: 50%,45%
+- extendedWaitUntil:
+    visible: "كلم صاحب الرحلة"
+    timeout: 30000
+- assertVisible: "صاحب الرحلة"
+- takeScreenshot: ar-trip
+- scroll
+- takeScreenshot: ar-trip-scroll
+- tapOn: "رجوع"
+# Account again, then back to English
+- tapOn: "حسابي"
+- takeScreenshot: ar-account-again
+- tapOn: "English"
+- extendedWaitUntil:
+    visible: "Language"
+    timeout: 20000
+- assertVisible: "Account"
+- takeScreenshot: ar-back-to-english
