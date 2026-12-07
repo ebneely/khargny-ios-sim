@@ -1,0 +1,119 @@
+# Place Manager > Scan, REAL WRITES (test database only), only when scan access is granted: a wrong code is refused;
+# an offer is added, edited and switched off (tidy: it stays listed as "Off"). Camera denied so the code can be typed.
+appId: com.khargny.app
+---
+- launchApp:
+    clearState: true
+    clearKeychain: true
+    permissions:
+      all: allow
+      camera: deny
+- runFlow: ../subflows/skip-onboarding.yaml
+- runFlow: ../subflows/sign-in.yaml
+- runFlow: ../subflows/open-place-manager.yaml
+- takeScreenshot: place-write-scan-opened
+- runFlow:
+    when:
+      visible: "My place"
+    commands:
+      - tapOn: "Scan"
+      - extendedWaitUntil:
+          visible: "Request access|Request sent\\. The 5argny team will answer soon\\.|Allow the camera to scan"
+          timeout: 30000
+      - runFlow:
+          when:
+            visible: "Allow the camera to scan"
+          commands:
+            - scrollUntilVisible:
+                element: "Check"
+                centerElement: true
+                timeout: 30000
+            - tapOn:
+                text: "Or paste the code"
+                below: "Or paste the code"
+            - inputText: "5argny:flowcheck"
+            - tapOn: "Check"
+            - extendedWaitUntil:
+                visible: "This code can.t be used"
+                timeout: 30000
+            - takeScreenshot: place-write-scan-wrong-code
+            - tapOn: "Scan another code"
+
+            - evalScript: ${ output.of = 'Flow offer ' + (Date.now() % 100000) }
+            - tapOn: "Offers"
+            - extendedWaitUntil:
+                visible: "Add an offer"
+                timeout: 30000
+            - tapOn: "Add an offer"
+            - tapOn:
+                text: "Title in Arabic"
+                below: "Title in Arabic"
+            - inputText: ${output.of}
+            - pressKey: Enter
+            - tapOn:
+                text: "Title in English"
+                below: "Title in English"
+            - inputText: ${output.of}
+            - pressKey: Enter
+            - scrollUntilVisible:
+                element: "Amount"
+                centerElement: true
+                timeout: 30000
+            - tapOn:
+                text: "Amount"
+                below: "Amount"
+            - inputText: "5"
+            - scrollUntilVisible:
+                element: "Save offer"
+                centerElement: true
+                timeout: 30000
+            - tapOn: "Save offer"
+            - extendedWaitUntil:
+                visible: "Offer saved"
+                timeout: 40000
+            - scrollUntilVisible:
+                element: ${output.of}
+                centerElement: true
+                timeout: 40000
+            - takeScreenshot: place-write-offer-added
+
+            # edit: 5% becomes 50%
+            - tapOn:
+                text: "Edit"
+                below: ${output.of}
+                index: 0
+            - extendedWaitUntil:
+                visible: "Edit the offer"
+                timeout: 20000
+            - scrollUntilVisible:
+                element: "Amount"
+                centerElement: true
+                timeout: 30000
+            - tapOn:
+                text: "Amount"
+                below: "Amount"
+            - inputText: "0"
+            - scrollUntilVisible:
+                element: "Save offer"
+                centerElement: true
+                timeout: 30000
+            - tapOn: "Save offer"
+            - extendedWaitUntil:
+                visible: "Offer saved"
+                timeout: 40000
+            - scrollUntilVisible:
+                element: ${output.of}
+                centerElement: true
+                timeout: 40000
+            - assertVisible: "50% off"
+
+            # switch off (asked twice)
+            - tapOn:
+                text: "Switch off"
+                below: ${output.of}
+                index: 0
+            - tapOn: "Confirm switch off"
+            - extendedWaitUntil:
+                visible: "Offer switched off"
+                timeout: 30000
+            - takeScreenshot: place-write-offer-off

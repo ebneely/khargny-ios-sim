@@ -1,0 +1,223 @@
+# Place Manager > My place, read only: details (bad pin refused, "current location" not saved), hours and the time
+# sheet, photos (pickers cancelled, preview, frame editor closed), events (empty form refused), change request form.
+# Needs a place; details, hours and events editing also need an active subscription ("if shown").
+appId: com.khargny.app
+---
+- runFlow: ../subflows/start.yaml
+- runFlow: ../subflows/sign-in.yaml
+- runFlow: ../subflows/open-place-manager.yaml
+- takeScreenshot: place-mine-opened
+- runFlow:
+    when:
+      visible: "My place"
+    commands:
+      - tapOn: "My place"
+      - extendedWaitUntil:
+          visible: "Place details.*"
+          timeout: 30000
+      - assertVisible: "Opening hours.*"
+      - assertVisible: "Photos.*"
+      - assertVisible: "Events.*"
+      - assertVisible: "Request a change.*"
+      - takeScreenshot: place-mine
+
+      # details
+      - tapOn: "Place details.*"
+      - extendedWaitUntil:
+          visible: "Name in Arabic|Your subscription is inactive.*"
+          timeout: 30000
+      - takeScreenshot: place-details
+      - runFlow:
+          when:
+            visible: "Name in Arabic"
+          commands:
+            # ".." can never be a number, wherever it lands, so Save is refused and nothing is sent
+            - scrollUntilVisible:
+                element: "Latitude"
+                centerElement: true
+                timeout: 40000
+            - tapOn:
+                text: "Latitude"
+                below: "Latitude"
+            - inputText: ".."
+            - scrollUntilVisible:
+                element: "Save"
+                centerElement: true
+                timeout: 30000
+            - tapOn: "Save"
+            - extendedWaitUntil:
+                visible: "Enter a valid latitude and longitude\\.|Write the name and the description in Arabic and English\\."
+                timeout: 10000
+            - takeScreenshot: place-details-refused
+            - scrollUntilVisible:
+                element: "Back"
+                direction: UP
+                timeout: 40000
+            - tapOn: "Back"
+            - tapOn: "Place details.*"
+            - scrollUntilVisible:
+                element: "Use my current location"
+                centerElement: true
+                timeout: 40000
+            - tapOn: "Use my current location"
+            - runFlow: ../subflows/pause.yaml
+            - takeScreenshot: place-details-location
+      - scrollUntilVisible:
+          element: "Back"
+          direction: UP
+          timeout: 40000
+      - tapOn: "Back"
+
+      # opening hours
+      - tapOn: "Opening hours.*"
+      - extendedWaitUntil:
+          visible: "Sunday|Your subscription is inactive.*"
+          timeout: 30000
+      - takeScreenshot: place-hours
+      - runFlow:
+          when:
+            visible: "Opens .*"
+          commands:
+            - tapOn:
+                text: "Opens .*"
+                index: 0
+            - runFlow: ../subflows/pause.yaml
+            - takeScreenshot: place-hours-time-sheet
+            - tapOn: "Close"
+      - runFlow:
+          when:
+            visible: "Sunday"
+          commands:
+            - scrollUntilVisible:
+                element: "Save hours"
+                timeout: 40000
+            - takeScreenshot: place-hours-bottom
+      - scrollUntilVisible:
+          element: "Back"
+          direction: UP
+          timeout: 40000
+      - tapOn: "Back"
+
+      # photos
+      - tapOn: "Photos.*"
+      - extendedWaitUntil:
+          visible: "JPEG, PNG or WebP up to 5 MB.*|Photos are managed by 5argny.*"
+          timeout: 30000
+      - takeScreenshot: place-photos
+      - runFlow:
+          when:
+            visible: "Choose photos"
+          commands:
+            - tapOn: "Choose photos"
+            - runFlow: ../subflows/pause.yaml
+            - takeScreenshot: place-photos-picker
+            - tapOn: "Cancel"
+            - tapOn: "Add a video"
+            - runFlow: ../subflows/pause.yaml
+            - tapOn: "Cancel"
+      - runFlow:
+          when:
+            visible: "Place photo"
+          commands:
+            - tapOn:
+                text: "Place photo"
+                index: 0
+            - runFlow: ../subflows/pause.yaml
+            - takeScreenshot: place-photos-preview
+            - tapOn: "Close"
+      - runFlow:
+          when:
+            visible: "Adjust frame"
+          commands:
+            - tapOn:
+                text: "Adjust frame"
+                index: 0
+            - extendedWaitUntil:
+                visible: "Frame your photo"
+                timeout: 20000
+            - takeScreenshot: place-photos-frame
+            - tapOn: "Close"
+      - scrollUntilVisible:
+          element: "Back"
+          direction: UP
+          timeout: 40000
+      - tapOn: "Back"
+
+      # events
+      - tapOn: "Events.*"
+      - extendedWaitUntil:
+          visible: "Events you add are reviewed by 5argny.*"
+          timeout: 30000
+      - takeScreenshot: place-events
+      - runFlow:
+          when:
+            visible: "Show past events"
+          commands:
+            - tapOn: "Show past events"
+            - runFlow: ../subflows/pause.yaml
+            - takeScreenshot: place-events-past
+      - runFlow:
+          when:
+            visible: "Add an event"
+          commands:
+            - tapOn: "Add an event"
+            - extendedWaitUntil:
+                visible: "Title in Arabic"
+                timeout: 20000
+            - scrollUntilVisible:
+                element: "Event day: .*"
+                centerElement: true
+                timeout: 30000
+            - tapOn: "Event day: .*"
+            - extendedWaitUntil:
+                visible: "Tomorrow"
+                timeout: 20000
+            - takeScreenshot: place-event-days
+            - tapOn: "Close"
+            - scrollUntilVisible:
+                element: "Upload"
+                centerElement: true
+                timeout: 30000
+            - tapOn: "Upload"
+            - runFlow: ../subflows/pause.yaml
+            - takeScreenshot: place-event-cover-picker
+            - tapOn: "Cancel"
+            - scrollUntilVisible:
+                element: "Add a video"
+                centerElement: true
+                timeout: 30000
+            - tapOn: "Add a video"
+            - runFlow: ../subflows/pause.yaml
+            - tapOn: "Cancel"
+            - scrollUntilVisible:
+                element: "Send for review"
+                centerElement: true
+                timeout: 30000
+            - tapOn: "Send for review"
+            - extendedWaitUntil:
+                visible: "Check the highlighted fields\\."
+                timeout: 10000
+            - takeScreenshot: place-event-refused
+      - scrollUntilVisible:
+          element: "Back"
+          direction: UP
+          timeout: 40000
+      - tapOn: "Back"
+      # from the editor, the first Back lands on the events list
+      - runFlow:
+          when:
+            visible: "Events you add are reviewed by 5argny.*"
+          commands:
+            - tapOn: "Back"
+
+      # request a change (not sent: the button does nothing while Details is empty)
+      - tapOn: "Request a change.*"
+      - extendedWaitUntil:
+          visible: "What do you want to change\\?"
+          timeout: 30000
+      - assertVisible: "The activity.*"
+      - assertVisible: "The city"
+      - assertVisible: "Moving the map location"
+      - tapOn: "Something else"
+      - takeScreenshot: place-request-change
+      - tapOn: "Back"

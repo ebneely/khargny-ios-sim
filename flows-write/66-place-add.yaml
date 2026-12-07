@@ -1,0 +1,74 @@
+# Place Manager first run, REAL WRITE (test database only): only while the account has no place. Sends one "not listed"
+# request (a pending one is sent again through "Edit the request"). The app cannot withdraw it.
+# The phone number is the one the form fills in from the account.
+appId: com.khargny.app
+---
+- runFlow: ../subflows/start.yaml
+- runFlow: ../subflows/sign-in.yaml
+- runFlow: ../subflows/open-place-manager.yaml
+- takeScreenshot: place-write-add-opened
+- runFlow:
+    when:
+      visible: "Add your place"
+    commands:
+      - runFlow:
+          when:
+            visible: "Edit the request"
+          commands:
+            - tapOn: "Edit the request"
+      - extendedWaitUntil:
+          visible: "My place isn.t listed"
+          timeout: 20000
+      - tapOn: "My place isn.t listed"
+      - tapOn:
+          text: "Place name"
+          below: "Place name"
+      - inputText: "Flow check place"
+      - pressKey: Enter
+      - tapOn: "City: Choose the city"
+      - extendedWaitUntil:
+          visible: "Search cities"
+          timeout: 20000
+      - tapOn: "Search cities"
+      # a part of the name, so the search box itself is not the match
+      - inputText: "cair"
+      - tapOn: "Cairo"
+      - runFlow: ../subflows/pause.yaml
+      - runFlow:
+          when:
+            visible: "Search areas"
+          commands:
+            - tapOn: "Search areas"
+            - inputText: "maad"
+            - tapOn: "Maadi"
+      - scrollUntilVisible:
+          element: "Google Maps link"
+          centerElement: true
+          timeout: 30000
+      - tapOn:
+          text: "Google Maps link"
+          below: "Google Maps link"
+      - inputText: "https://maps.app.goo.gl/flowcheck"
+      - pressKey: Enter
+      - scrollUntilVisible:
+          element: "Activity: Choose the activity"
+          centerElement: true
+          timeout: 30000
+      - tapOn: "Activity: Choose the activity"
+      - runFlow: ../subflows/pause.yaml
+      # activity names are the team's data: the first row under the search box
+      - tapOn:
+          text: ".+"
+          below: "Search activities"
+          index: 0
+      - assertNotVisible: "Activity: Choose the activity"
+      - scrollUntilVisible:
+          element: "Send request"
+          centerElement: true
+          timeout: 30000
+      - tapOn: "Send request"
+      - extendedWaitUntil:
+          visible: "We.re reviewing your place"
+          timeout: 40000
+      - assertVisible: ".*Flow check place.*"
+      - takeScreenshot: place-write-add-sent

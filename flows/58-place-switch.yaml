@@ -1,0 +1,28 @@
+# Organizer has both managers, read only: Trip Manager and back, Place Manager and back, the normal tabs return each time.
+appId: com.khargny.app
+---
+- runFlow: ../subflows/start.yaml
+- runFlow: ../subflows/sign-in.yaml
+- runFlow: ../subflows/open-manager.yaml
+- takeScreenshot: place-switch-trip-manager
+- tapOn:
+    text: "Back to 5argny"
+    index: 0
+- extendedWaitUntil:
+    visible: "Marketplace"
+    timeout: 30000
+- runFlow: ../subflows/open-place-manager.yaml
+- assertNotVisible: "Marketplace"
+- takeScreenshot: place-switch-place-manager
+- tapOn:
+    text: "Back to 5argny"
+    index: 0
+- extendedWaitUntil:
+    visible: "Marketplace"
+    timeout: 30000
+- assertVisible: "Home"
+- assertVisible: "Explore"
+- assertVisible: "Map"
+- assertVisible: "Account"
+- assertNotVisible: "Back to 5argny"
+- takeScreenshot: place-switch-back-in-app

@@ -1,0 +1,106 @@
+# Place Manager > Events, REAL WRITES (test database only): add an event, edit it, cancel it (tidy: it stays under
+# "Show past events"). Needs a place with an active subscription.
+appId: com.khargny.app
+---
+- runFlow: ../subflows/start.yaml
+- runFlow: ../subflows/sign-in.yaml
+- runFlow: ../subflows/open-place-manager.yaml
+- takeScreenshot: place-write-events-opened
+- runFlow:
+    when:
+      visible: "My place"
+    commands:
+      - tapOn: "My place"
+      - tapOn: "Events.*"
+      - extendedWaitUntil:
+          visible: "Events you add are reviewed by 5argny.*"
+          timeout: 30000
+      - runFlow:
+          when:
+            visible: "Add an event"
+          commands:
+            - evalScript: ${ output.ev = 'Flow event ' + (Date.now() % 100000) }
+            - tapOn: "Add an event"
+            - tapOn:
+                text: "Title in Arabic"
+                below: "Title in Arabic"
+            - inputText: ${output.ev}
+            - pressKey: Enter
+            - tapOn:
+                text: "Title in English"
+                below: "Title in English"
+            - inputText: ${output.ev}
+            - pressKey: Enter
+            - scrollUntilVisible:
+                element: "Description"
+                centerElement: true
+                timeout: 30000
+            - tapOn:
+                text: "Description"
+                below: "Description"
+            - inputText: "Made by the iPhone flow check."
+            - scrollUntilVisible:
+                element: "Event day: .*"
+                centerElement: true
+                timeout: 30000
+            - tapOn: "Event day: .*"
+            - tapOn: "Tomorrow"
+            - tapOn: "Done"
+            - scrollUntilVisible:
+                element: "Send for review"
+                centerElement: true
+                timeout: 30000
+            - tapOn: "Send for review"
+            - extendedWaitUntil:
+                visible: "Sent for review\\."
+                timeout: 40000
+            - scrollUntilVisible:
+                element: ${output.ev}
+                centerElement: true
+                timeout: 40000
+            - assertVisible: "Waiting for review"
+            - takeScreenshot: place-write-event-added
+
+            # edit
+            - scrollUntilVisible:
+                element: "Cancel event"
+                timeout: 30000
+            - tapOn:
+                text: "Edit"
+                below: ${output.ev}
+                index: 0
+            - extendedWaitUntil:
+                visible: "Edit the event"
+                timeout: 20000
+            - scrollUntilVisible:
+                element: "Send for review"
+                centerElement: true
+                timeout: 30000
+            - tapOn: "Send for review"
+            - extendedWaitUntil:
+                visible: "Sent for review\\."
+                timeout: 40000
+
+            # cancel (asked twice)
+            - scrollUntilVisible:
+                element: ${output.ev}
+                centerElement: true
+                timeout: 40000
+            - tapOn:
+                text: "Cancel event"
+                below: ${output.ev}
+                index: 0
+            - tapOn: "Confirm cancel"
+            - extendedWaitUntil:
+                visible: "Event cancelled\\."
+                timeout: 30000
+            - scrollUntilVisible:
+                element: "Show past events"
+                centerElement: true
+                timeout: 40000
+            - tapOn: "Show past events"
+            - scrollUntilVisible:
+                element: ${output.ev}
+                centerElement: true
+                timeout: 40000
+            - takeScreenshot: place-write-event-cancelled

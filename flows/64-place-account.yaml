@@ -1,0 +1,96 @@
+# Place Manager > Account, read only: subscription cards, the team contact (not tapped: WhatsApp and Call leave the app
+# at once), the renewal page (picker cancelled, empty request refused), both "Back to 5argny" buttons, sign out.
+appId: com.khargny.app
+---
+- runFlow: ../subflows/start.yaml
+- runFlow: ../subflows/sign-in.yaml
+- runFlow: ../subflows/open-place-manager.yaml
+- takeScreenshot: place-account-opened
+- runFlow:
+    when:
+      visible: "My place"
+    commands:
+      - tapOn: "Account"
+      - extendedWaitUntil:
+          visible: "The 5argny team is here to help"
+          timeout: 30000
+      - assertVisible: "My account"
+      - takeScreenshot: place-account
+      - runFlow:
+          when:
+            visible: "Renew|Send proof again"
+          commands:
+            - tapOn:
+                text: "Renew|Send proof again"
+                index: 0
+            - extendedWaitUntil:
+                visible: "Renew subscription"
+                timeout: 30000
+            - runFlow: ../subflows/pause.yaml
+            - takeScreenshot: place-renew
+            - runFlow:
+                when:
+                  visible: "Renewal length"
+                commands:
+                  - tapOn: "3 months.*"
+                  - scrollUntilVisible:
+                      element: "Cash to our representative"
+                      centerElement: true
+                      timeout: 30000
+                  - tapOn: "Cash to our representative"
+                  - scrollUntilVisible:
+                      element: "Payment screenshot \\(optional for cash\\)"
+                      centerElement: true
+                      timeout: 30000
+                  - scrollUntilVisible:
+                      element: "InstaPay"
+                      direction: UP
+                      timeout: 30000
+                  - tapOn: "InstaPay"
+                  - scrollUntilVisible:
+                      element: "Choose a picture"
+                      centerElement: true
+                      timeout: 30000
+                  - assertVisible: "Payment screenshot \\(required\\)"
+                  - tapOn: "Choose a picture"
+                  - runFlow: ../subflows/pause.yaml
+                  - takeScreenshot: place-renew-picker
+                  - tapOn: "Cancel"
+                  # no amount typed, so the app refuses before anything is sent
+                  - scrollUntilVisible:
+                      element: "Send renewal request"
+                      centerElement: true
+                      timeout: 30000
+                  - tapOn: "Send renewal request"
+                  - extendedWaitUntil:
+                      visible: "Check the highlighted fields\\."
+                      timeout: 10000
+                  - takeScreenshot: place-renew-refused
+            - scrollUntilVisible:
+                element: "Back"
+                direction: UP
+                timeout: 40000
+            - tapOn: "Back"
+      # the button at the bottom of Account (the first match is the pill at the top)
+      - scrollUntilVisible:
+          element: "Sign out"
+          centerElement: true
+          timeout: 30000
+      - tapOn:
+          text: "Back to 5argny"
+          index: 1
+      - extendedWaitUntil:
+          visible: "Marketplace"
+          timeout: 30000
+      - runFlow: ../subflows/open-place-manager.yaml
+      - tapOn: "Account"
+      - scrollUntilVisible:
+          element: "Sign out"
+          centerElement: true
+          timeout: 30000
+      - tapOn: "Sign out"
+      - extendedWaitUntil:
+          visible: "Sign in or create an account"
+          timeout: 30000
+      - assertNotVisible: ".*Manage your place.*"
+      - takeScreenshot: place-signed-out

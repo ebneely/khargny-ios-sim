@@ -1,0 +1,11 @@
+# Signed in on the Account tab -> the Place Manager: its Home (account has a place) or "Add your place" (it has none).
+appId: com.khargny.app
+---
+- scrollUntilVisible:
+    element: ".*Manage your place.*"
+    centerElement: true
+    timeout: 30000
+- tapOn: ".*Manage your place.*"
+- extendedWaitUntil:
+    visible: "My subscription|Add your place"
+    timeout: 40000

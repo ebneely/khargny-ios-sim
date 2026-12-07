@@ -1,0 +1,66 @@
+# Place Manager > Scan, read only. Camera denied on purpose, so a granted account shows the typed-code screen.
+# Locked or requested accounts show the invitation screen ("Request access" is not tapped: it cannot be withdrawn).
+# Granted accounts also open Offers and the offer form (empty refused).
+appId: com.khargny.app
+---
+- launchApp:
+    clearState: true
+    clearKeychain: true
+    permissions:
+      all: allow
+      camera: deny
+- runFlow: ../subflows/skip-onboarding.yaml
+- runFlow: ../subflows/sign-in.yaml
+- runFlow: ../subflows/open-place-manager.yaml
+- takeScreenshot: place-scan-opened
+- runFlow:
+    when:
+      visible: "My place"
+    commands:
+      - tapOn: "Scan"
+      - extendedWaitUntil:
+          visible: "Scan customers"
+          timeout: 30000
+      - extendedWaitUntil:
+          visible: "Request access|Request sent\\. The 5argny team will answer soon\\.|Allow the camera to scan"
+          timeout: 30000
+      - takeScreenshot: place-scan
+      - runFlow:
+          when:
+            visible: "Allow the camera to scan"
+          commands:
+            - assertVisible: "Or paste the code"
+            - tapOn: "Offers"
+            - extendedWaitUntil:
+                visible: "Offers go live at once\\..*"
+                timeout: 30000
+            - takeScreenshot: place-offers
+            - tapOn: "Add an offer"
+            - extendedWaitUntil:
+                visible: "Title in Arabic"
+                timeout: 20000
+            - scrollUntilVisible:
+                element: "Offer days: .*"
+                centerElement: true
+                timeout: 30000
+            - tapOn: "Offer days: .*"
+            - extendedWaitUntil:
+                visible: "Tomorrow"
+                timeout: 20000
+            - takeScreenshot: place-offer-days
+            - tapOn: "Close"
+            - scrollUntilVisible:
+                element: "Save offer"
+                centerElement: true
+                timeout: 30000
+            - tapOn: "Save offer"
+            - extendedWaitUntil:
+                visible: "Check the highlighted fields\\."
+                timeout: 10000
+            - takeScreenshot: place-offer-refused
+            - scrollUntilVisible:
+                element: "Back"
+                direction: UP
+                timeout: 40000
+            - tapOn: "Back"
+            - tapOn: "Back"

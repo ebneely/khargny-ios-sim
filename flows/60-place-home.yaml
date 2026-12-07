@@ -1,0 +1,53 @@
+# Place Manager Home and Stats, read only. Needs a place (without one only a screenshot).
+appId: com.khargny.app
+---
+- runFlow: ../subflows/start.yaml
+- runFlow: ../subflows/sign-in.yaml
+- runFlow: ../subflows/open-place-manager.yaml
+- takeScreenshot: place-home
+- runFlow:
+    when:
+      visible: "My place"
+    commands:
+      - assertVisible: "Hello, .*"
+      - assertVisible: "How visitors engage with .*"
+      - assertVisible: "Pricing"
+      - assertVisible: "Scan"
+      - assertVisible: "Stats"
+      - runFlow:
+          when:
+            visible: "Renew|Send proof again"
+          commands:
+            - tapOn: "Renew|Send proof again"
+            - extendedWaitUntil:
+                visible: "My account"
+                timeout: 20000
+            - tapOn: "Home"
+      # the setup checklist, only until the place is set up
+      - runFlow:
+          when:
+            visible: "Complete the info|Add photos|Photo status"
+          commands:
+            - tapOn: "Complete the info|Add photos|Photo status"
+            - extendedWaitUntil:
+                visible: "Place details.*"
+                timeout: 20000
+            - tapOn: "Home"
+      - swipe:
+          direction: UP
+      - takeScreenshot: place-home-bottom
+      - tapOn: "Stats"
+      - extendedWaitUntil:
+          visible: "Views [0-9]+"
+          timeout: 30000
+      - assertVisible: "Numbers"
+      - assertVisible: "Saves [0-9]+"
+      - assertVisible: "5argny taps [0-9]+"
+      - assertVisible: "Likes [0-9]+"
+      - takeScreenshot: place-stats-7
+      - tapOn: "Last 30 days"
+      - extendedWaitUntil:
+          visible: "Views [0-9]+"
+          timeout: 30000
+      - takeScreenshot: place-stats-30
+      - tapOn: "Last 7 days"

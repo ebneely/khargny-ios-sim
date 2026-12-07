@@ -1,0 +1,60 @@
+# Place Manager in Arabic (RTL), read only: every tab, or "Add your place" while the account has none.
+appId: com.khargny.app
+---
+- runFlow: ../subflows/start.yaml
+- runFlow: ../subflows/sign-in.yaml
+- runFlow: ../subflows/arabic.yaml
+- scrollUntilVisible:
+    element: ".*إدارة مكانك.*"
+    centerElement: true
+    direction: UP
+    timeout: 30000
+- takeScreenshot: arabic-place-account-row
+- tapOn: ".*إدارة مكانك.*"
+- extendedWaitUntil:
+    visible: "اشتراكي|ضيف مكانك"
+    timeout: 40000
+- takeScreenshot: arabic-place-home
+- runFlow:
+    when:
+      visible: "ضيف مكانك"
+    commands:
+      - assertVisible: "ارجع لخرجني"
+- runFlow:
+    when:
+      visible: "مكاني"
+    commands:
+      - tapOn: "مكاني"
+      - extendedWaitUntil:
+          visible: "بيانات المكان.*"
+          timeout: 30000
+      - assertVisible: "مواعيد العمل.*"
+      - assertVisible: "الصور.*"
+      - assertVisible: "الفعاليات.*"
+      - assertVisible: "طلب تغيير.*"
+      - takeScreenshot: arabic-place-mine
+      - tapOn: "الأسعار"
+      - runFlow: ../subflows/pause.yaml
+      - takeScreenshot: arabic-place-pricing
+      - tapOn: "اسكان"
+      - extendedWaitUntil:
+          visible: "اسكان الزباين"
+          timeout: 30000
+      - takeScreenshot: arabic-place-scan
+      - tapOn: "الأرقام"
+      - extendedWaitUntil:
+          visible: "آخر ٧ أيام"
+          timeout: 30000
+      - takeScreenshot: arabic-place-stats
+      - tapOn: "حسابي"
+      - extendedWaitUntil:
+          visible: "فريق خرجني معك"
+          timeout: 30000
+      - takeScreenshot: arabic-place-account
+- tapOn:
+    text: "ارجع لخرجني"
+    index: 0
+- extendedWaitUntil:
+    visible: ".*إدارة مكانك.*"
+    timeout: 30000
+- takeScreenshot: arabic-place-back-in-app

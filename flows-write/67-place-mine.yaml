@@ -1,0 +1,147 @@
+# Place Manager > My place, REAL WRITES (test database only): TikTok field saved then emptied again, Sunday's "Closed"
+# flipped and flipped back, one change request. Needs a place; details and hours also need an active subscription.
+appId: com.khargny.app
+---
+- runFlow: ../subflows/start.yaml
+- runFlow: ../subflows/sign-in.yaml
+- runFlow: ../subflows/open-place-manager.yaml
+- takeScreenshot: place-write-mine-opened
+- runFlow:
+    when:
+      visible: "My place"
+    commands:
+      - tapOn: "My place"
+      - extendedWaitUntil:
+          visible: "Place details.*"
+          timeout: 30000
+
+      # details: save, then put it back
+      - tapOn: "Place details.*"
+      - extendedWaitUntil:
+          visible: "Name in Arabic|Your subscription is inactive.*"
+          timeout: 30000
+      - runFlow:
+          when:
+            visible: "Name in Arabic"
+          commands:
+            - scrollUntilVisible:
+                element: "TikTok"
+                centerElement: true
+                timeout: 40000
+            - tapOn:
+                text: "TikTok"
+                below: "TikTok"
+            - inputText: "flowcheck"
+            - pressKey: Enter
+            - scrollUntilVisible:
+                element: "Save"
+                centerElement: true
+                timeout: 30000
+            - tapOn: "Save"
+            - extendedWaitUntil:
+                visible: "Saved\\. Visitors see the changes now\\.|Write the name and the description in Arabic and English\\."
+                timeout: 30000
+            - takeScreenshot: place-write-details-saved
+            - runFlow:
+                when:
+                  notVisible: "Write the name and the description in Arabic and English\\."
+                commands:
+                  - extendedWaitUntil:
+                      notVisible: "Saved\\. Visitors see the changes now\\."
+                      timeout: 20000
+                  - scrollUntilVisible:
+                      element: ".*flowcheck.*"
+                      direction: UP
+                      centerElement: true
+                      timeout: 30000
+                  - tapOn: ".*flowcheck.*"
+                  - eraseText: 9
+                  - pressKey: Enter
+                  - scrollUntilVisible:
+                      element: "Save"
+                      centerElement: true
+                      timeout: 30000
+                  - tapOn: "Save"
+                  - extendedWaitUntil:
+                      visible: "Saved\\. Visitors see the changes now\\."
+                      timeout: 30000
+                  # read back: reopen the form
+                  - scrollUntilVisible:
+                      element: "Back"
+                      direction: UP
+                      timeout: 40000
+                  - tapOn: "Back"
+                  - tapOn: "Place details.*"
+                  - scrollUntilVisible:
+                      element: "TikTok"
+                      centerElement: true
+                      timeout: 40000
+                  - assertNotVisible: ".*flowcheck.*"
+      - scrollUntilVisible:
+          element: "Back"
+          direction: UP
+          timeout: 40000
+      - tapOn: "Back"
+
+      # hours: flip Sunday, save, flip back, save (a place with no hours yet keeps the form's defaults afterwards)
+      - tapOn: "Opening hours.*"
+      - extendedWaitUntil:
+          visible: "Sunday|Your subscription is inactive.*"
+          timeout: 30000
+      - runFlow:
+          when:
+            visible: "Sunday"
+          commands:
+            - tapOn: "Sunday Closed"
+            - scrollUntilVisible:
+                element: "Save hours"
+                centerElement: true
+                timeout: 40000
+            - tapOn: "Save hours"
+            - extendedWaitUntil:
+                visible: "Opening hours saved\\."
+                timeout: 30000
+            - takeScreenshot: place-write-hours-flipped
+            - extendedWaitUntil:
+                notVisible: "Opening hours saved\\."
+                timeout: 20000
+            - scrollUntilVisible:
+                element: "Sunday Closed"
+                direction: UP
+                centerElement: true
+                timeout: 40000
+            - tapOn: "Sunday Closed"
+            - scrollUntilVisible:
+                element: "Save hours"
+                centerElement: true
+                timeout: 40000
+            - tapOn: "Save hours"
+            - extendedWaitUntil:
+                visible: "Opening hours saved\\."
+                timeout: 30000
+            - takeScreenshot: place-write-hours-restored
+      - scrollUntilVisible:
+          element: "Back"
+          direction: UP
+          timeout: 40000
+      - tapOn: "Back"
+
+      # change request
+      - tapOn: "Request a change.*"
+      - extendedWaitUntil:
+          visible: "What do you want to change\\?"
+          timeout: 30000
+      - tapOn: "Something else"
+      - tapOn:
+          text: "Details"
+          below: "Details"
+      - inputText: "Flow check request"
+      - scrollUntilVisible:
+          element: "Send request"
+          centerElement: true
+          timeout: 30000
+      - tapOn: "Send request"
+      - extendedWaitUntil:
+          visible: "Your request was sent\\..*"
+          timeout: 30000
+      - takeScreenshot: place-write-request-sent

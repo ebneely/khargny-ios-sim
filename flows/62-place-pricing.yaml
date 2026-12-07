@@ -1,0 +1,72 @@
+# Place Manager > Pricing, read only: the list or its empty state, the service form (empty refused), the item form
+# (empty refused, photo and video pickers cancelled). The item form needs a service and an active subscription.
+appId: com.khargny.app
+---
+- runFlow: ../subflows/start.yaml
+- runFlow: ../subflows/sign-in.yaml
+- runFlow: ../subflows/open-place-manager.yaml
+- takeScreenshot: place-pricing-opened
+- runFlow:
+    when:
+      visible: "My place"
+    commands:
+      - tapOn: "Pricing"
+      - extendedWaitUntil:
+          visible: "Add a service|Start with your first service|Your prices are read only until renewal\\."
+          timeout: 30000
+      - takeScreenshot: place-pricing
+      - runFlow:
+          when:
+            visible: "Add a service|Add your first service"
+            notVisible: "Your prices are read only until renewal\\."
+          commands:
+            - tapOn: "Add a service|Add your first service"
+            - extendedWaitUntil:
+                visible: "Service name in Arabic"
+                timeout: 20000
+            - tapOn: "Save service"
+            - extendedWaitUntil:
+                visible: "Write the service name in Arabic and in English\\."
+                timeout: 10000
+            - takeScreenshot: place-service-refused
+            - tapOn: "Back"
+      - runFlow:
+          when:
+            visible: "Add an item"
+            notVisible: "Your prices are read only until renewal\\."
+          commands:
+            - tapOn:
+                text: "Add an item"
+                index: 0
+            - extendedWaitUntil:
+                visible: "Item name in Arabic"
+                timeout: 20000
+            - scrollUntilVisible:
+                element: "Choose a picture"
+                centerElement: true
+                timeout: 30000
+            - tapOn: "Choose a picture"
+            - runFlow: ../subflows/pause.yaml
+            - takeScreenshot: place-item-photo-picker
+            - tapOn: "Cancel"
+            - scrollUntilVisible:
+                element: "Add a video"
+                centerElement: true
+                timeout: 30000
+            - tapOn: "Add a video"
+            - runFlow: ../subflows/pause.yaml
+            - tapOn: "Cancel"
+            - scrollUntilVisible:
+                element: "Save item"
+                centerElement: true
+                timeout: 30000
+            - tapOn: "Save item"
+            - extendedWaitUntil:
+                visible: "Check the highlighted fields\\."
+                timeout: 10000
+            - takeScreenshot: place-item-refused
+            - scrollUntilVisible:
+                element: "Back"
+                direction: UP
+                timeout: 40000
+            - tapOn: "Back"

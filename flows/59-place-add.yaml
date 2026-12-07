@@ -1,0 +1,73 @@
+# Place Manager first run, read only: only while the account has no place (otherwise just a screenshot). Search with no
+# result, both ways of adding, city and activity sheets, empty form refused. Nothing is sent.
+appId: com.khargny.app
+---
+- runFlow: ../subflows/start.yaml
+- runFlow: ../subflows/sign-in.yaml
+- runFlow: ../subflows/open-place-manager.yaml
+- takeScreenshot: place-add-or-home
+- runFlow:
+    when:
+      visible: "Add your place"
+    commands:
+      # a request already sent: open its form again
+      - runFlow:
+          when:
+            visible: "Edit the request"
+          commands:
+            - assertVisible: "We.re reviewing your place"
+            - takeScreenshot: place-add-pending
+            - tapOn: "Edit the request"
+      - extendedWaitUntil:
+          visible: "Find your place"
+          timeout: 20000
+      - assertVisible: "Add your place and the 5argny team will review it.*"
+      - tapOn:
+          text: "Find your place"
+          below: "Find your place"
+      - inputText: "qqzzxx"
+      - pressKey: Enter
+      - extendedWaitUntil:
+          visible: "No place with that name.*"
+          timeout: 20000
+      - scrollUntilVisible:
+          element: "Send request"
+          centerElement: true
+          timeout: 20000
+      - tapOn: "Send request"
+      - extendedWaitUntil:
+          visible: "Check the highlighted fields\\."
+          timeout: 10000
+      - takeScreenshot: place-add-listed-refused
+      - scrollUntilVisible:
+          element: "My place isn.t listed"
+          direction: UP
+          timeout: 20000
+      - tapOn: "My place isn.t listed"
+      - extendedWaitUntil:
+          visible: "City: Choose the city"
+          timeout: 15000
+      - assertVisible: "Place name"
+      - tapOn: "City: Choose the city"
+      - extendedWaitUntil:
+          visible: "Search cities"
+          timeout: 20000
+      - takeScreenshot: place-add-city-sheet
+      - tapOn: "Close"
+      - scrollUntilVisible:
+          element: "Activity: Choose the activity"
+          centerElement: true
+          timeout: 20000
+      - tapOn: "Activity: Choose the activity"
+      - runFlow: ../subflows/pause.yaml
+      - takeScreenshot: place-add-activity-sheet
+      - tapOn: "Close"
+      - scrollUntilVisible:
+          element: "Send request"
+          centerElement: true
+          timeout: 20000
+      - tapOn: "Send request"
+      - extendedWaitUntil:
+          visible: "Check the highlighted fields\\."
+          timeout: 10000
+      - takeScreenshot: place-add-new-refused

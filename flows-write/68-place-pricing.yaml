@@ -1,0 +1,157 @@
+# Place Manager > Pricing, REAL WRITES (test database only): two services added, one renamed and moved up, the item form
+# refused without a photo (no item is saved: that needs a real picture), both services deleted again.
+appId: com.khargny.app
+---
+- runFlow: ../subflows/start.yaml
+- runFlow: ../subflows/sign-in.yaml
+- runFlow: ../subflows/open-place-manager.yaml
+- takeScreenshot: place-write-pricing-opened
+- runFlow:
+    when:
+      visible: "My place"
+    commands:
+      - tapOn: "Pricing"
+      - extendedWaitUntil:
+          visible: "Add a service|Start with your first service|Your prices are read only until renewal\\."
+          timeout: 30000
+      - runFlow:
+          when:
+            visible: "Add a service|Add your first service"
+            notVisible: "Your prices are read only until renewal\\."
+          commands:
+            - evalScript: ${ output.a = 'Flow service A' + (Date.now() % 100000); output.b = 'Flow service B' + (Date.now() % 100000) }
+            - tapOn: "Add a service|Add your first service"
+            - tapOn:
+                text: "Service name in Arabic"
+                below: "Service name in Arabic"
+            - inputText: ${output.a}
+            - pressKey: Enter
+            - tapOn:
+                text: "Service name in English"
+                below: "Service name in English"
+            - inputText: ${output.a}
+            - pressKey: Enter
+            - tapOn: "Save service"
+            - extendedWaitUntil:
+                notVisible: "Save service"
+                timeout: 30000
+            - scrollUntilVisible:
+                element: "Add a service"
+                direction: UP
+                timeout: 30000
+            - tapOn: "Add a service"
+            - tapOn:
+                text: "Service name in Arabic"
+                below: "Service name in Arabic"
+            - inputText: ${output.b}
+            - pressKey: Enter
+            - tapOn:
+                text: "Service name in English"
+                below: "Service name in English"
+            - inputText: ${output.b}
+            - pressKey: Enter
+            - tapOn: "Save service"
+            - extendedWaitUntil:
+                notVisible: "Save service"
+                timeout: 30000
+
+            # rename B (adds " x")
+            - scrollUntilVisible:
+                element: ${'Rename ' + output.b}
+                centerElement: true
+                timeout: 40000
+            - tapOn: ${'Rename ' + output.b}
+            - extendedWaitUntil:
+                visible: "Rename the service"
+                timeout: 20000
+            - tapOn:
+                text: "Service name in English"
+                below: "Service name in English"
+            - inputText: " x"
+            - pressKey: Enter
+            - tapOn: "Save service"
+            - extendedWaitUntil:
+                notVisible: "Save service"
+                timeout: 30000
+            - scrollUntilVisible:
+                element: ${'Rename ' + output.b + ' x'}
+                centerElement: true
+                timeout: 40000
+            - takeScreenshot: place-write-service-renamed
+            - tapOn: ${'Move up ' + output.b + ' x'}
+            - extendedWaitUntil:
+                visible: "Services reordered\\."
+                timeout: 30000
+            - takeScreenshot: place-write-service-moved
+
+            # the item form under B: everything but the photo
+            - scrollUntilVisible:
+                element: ${'Delete service ' + output.b + ' x'}
+                centerElement: true
+                timeout: 40000
+            - tapOn:
+                text: "Add an item"
+                below: ${'Delete service ' + output.b + ' x'}
+                index: 0
+            - tapOn:
+                text: "Item name in Arabic"
+                below: "Item name in Arabic"
+            - inputText: "Flow item"
+            - pressKey: Enter
+            - tapOn:
+                text: "Item name in English"
+                below: "Item name in English"
+            - inputText: "Flow item"
+            - pressKey: Enter
+            - tapOn:
+                text: "Price \\(EGP\\)"
+                below: "Price \\(EGP\\)"
+            - inputText: "10"
+            - scrollUntilVisible:
+                element: "Item description"
+                centerElement: true
+                timeout: 30000
+            - tapOn:
+                text: "Item description"
+                below: "Item description"
+            - inputText: "Made by the iPhone flow check."
+            - scrollUntilVisible:
+                element: "Save item"
+                centerElement: true
+                timeout: 30000
+            - tapOn: "Save item"
+            - extendedWaitUntil:
+                visible: "A photo is required\\. Choose one for the item\\."
+                timeout: 10000
+            - takeScreenshot: place-write-item-needs-photo
+            - scrollUntilVisible:
+                element: "Back"
+                direction: UP
+                timeout: 40000
+            - tapOn: "Back"
+
+            # tidy: delete both (the first tap asks, the second deletes)
+            - scrollUntilVisible:
+                element: ${'Delete service ' + output.b + ' x'}
+                centerElement: true
+                timeout: 40000
+            - tapOn: ${'Delete service ' + output.b + ' x'}
+            - tapOn: ${'Delete service ' + output.b + ' x'}
+            - extendedWaitUntil:
+                visible: "Service and its items deleted\\."
+                timeout: 30000
+            - extendedWaitUntil:
+                notVisible: "Service and its items deleted\\."
+                timeout: 20000
+            - scrollUntilVisible:
+                element: ${'Delete service ' + output.a}
+                centerElement: true
+                timeout: 40000
+            - tapOn: ${'Delete service ' + output.a}
+            - tapOn: ${'Delete service ' + output.a}
+            - extendedWaitUntil:
+                visible: "Service and its items deleted\\."
+                timeout: 30000
+            - assertNotVisible: ${'Rename ' + output.a}
+            - assertNotVisible: ${'Rename ' + output.b + ' x'}
+            - takeScreenshot: place-write-services-deleted
