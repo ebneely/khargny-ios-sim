@@ -1,0 +1,28 @@
+# Area 2a: Home sections render, scroll to the bottom and back. Read only.
+appId: com.khargny.app
+---
+- launchApp:
+    clearState: true
+- runFlow: ../subflows/skip-onboarding.yaml
+- tapOn: "Home"
+- extendedWaitUntil:
+    visible: "Near you"
+    timeout: 60000
+- assertVisible: "Explore"
+- assertVisible: "Marketplace"
+- takeScreenshot: home-top
+- scroll
+- takeScreenshot: home-scroll-1
+- scroll
+- scroll
+- takeScreenshot: home-scroll-3
+- scroll
+- scroll
+- scroll
+- takeScreenshot: home-bottom
+- scrollUntilVisible:
+    element: "Near you"
+    direction: UP
+    timeout: 60000
+- assertVisible: "Near you"
+- takeScreenshot: home-back-up
