@@ -16,10 +16,12 @@ appId: com.khargny.app
     timeout: 15000
 - assertVisible: "Copy link"
 - takeScreenshot: guest-place-more
-- tapOn: "Copy link"
+- tapOn:
+    text: "Copy link"
+    waitToSettleTimeoutMs: 300
 - extendedWaitUntil:
     visible: "Link copied"
-    timeout: 10000
+    timeout: 5000
 - tapOn:
     text: "Close"
     optional: true
@@ -61,7 +63,9 @@ appId: com.khargny.app
 - extendedWaitUntil:
     visible: "What's not right\\?"
     timeout: 20000
-- tapOn: "Send to our team"
+- tapOn:
+    text: "Send to our team"
+    waitToSettleTimeoutMs: 300
 - extendedWaitUntil:
     visible: "Pick what's not right first"
     timeout: 10000
