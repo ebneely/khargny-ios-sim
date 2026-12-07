@@ -34,8 +34,15 @@ appId: com.khargny.app
     below: "I'm new here"
     waitToSettleTimeoutMs: 1000
 - extendedWaitUntil:
-    visible: "Delete account|Wrong email or password|Verify your phone"
+    visible: "Delete account|Wrong email or password|Verify your phone|Not Now"
     timeout: 45000
+# the Save Password sheet can arrive late and cover the card: answer it, then wait for the card again
+- tapOn:
+    text: "Not Now"
+    optional: true
+- extendedWaitUntil:
+    visible: "Delete account|Wrong email or password|Verify your phone"
+    timeout: 20000
 # iOS offers to save the password after a real sign-in: answer Not Now so the sheet never covers the Account card
 - extendedWaitUntil:
     visible: "Not Now"
