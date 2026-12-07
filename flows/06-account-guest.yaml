@@ -1,0 +1,84 @@
+# Area 6: Account as a guest: sign-in and sign-up sheets, Saved / My trips, Report / Contact sheets (closed, never sent),
+# the intro replay, and the language switch to Arabic and back (RTL check). The SMS code screen is keyboard-code.yaml.
+# Not covered on purpose: the Privacy policy row (it leaves the app for Safari).
+appId: com.khargny.app
+---
+- launchApp:
+    clearState: true
+- runFlow: ../subflows/skip-onboarding.yaml
+- tapOn: "Account"
+- extendedWaitUntil:
+    visible: "Sign in or create an account"
+    timeout: 30000
+- assertVisible: "Sign in"
+- assertVisible: "Create account"
+- assertVisible: "Saved"
+- assertVisible: "My trips"
+- takeScreenshot: account-guest
+# sign-in sheet (opened and closed)
+- tapOn: "Sign in"
+- evalScript: ${ var t = Date.now(); while (Date.now() - t < 3000) {} }
+- takeScreenshot: account-signin-sheet
+- tapOn: "Close"
+# sign-up sheet: fields drawn, nothing typed
+- tapOn: "Create account"
+- evalScript: ${ var t = Date.now(); while (Date.now() - t < 3000) {} }
+- takeScreenshot: account-signup-sheet
+- tapOn: "Close"
+# Saved
+- tapOn: "Saved"
+- extendedWaitUntil:
+    visible: "Nothing saved yet"
+    timeout: 20000
+- takeScreenshot: account-saved-empty
+- tapOn: "Back"
+# My trips as a guest
+- tapOn: "My trips"
+- extendedWaitUntil:
+    visible: "Sign in to see your trips"
+    timeout: 20000
+- takeScreenshot: account-mytrips-guest
+- tapOn: "Back"
+# Report a problem: open and close, never sent
+- scrollUntilVisible:
+    element: "Report a problem"
+    timeout: 20000
+- tapOn: "Report a problem"
+- extendedWaitUntil:
+    visible: "What happened\\?"
+    timeout: 15000
+- takeScreenshot: account-report-sheet
+- tapOn: "Close"
+# Contact us: open and close, never sent
+- tapOn: "Contact us"
+- extendedWaitUntil:
+    visible: "What is it about\\?"
+    timeout: 15000
+- takeScreenshot: account-contact-sheet
+- tapOn: "Close"
+# Show the intro again, then Skip it
+- tapOn: "Show the intro again"
+- extendedWaitUntil:
+    visible: "Where to go, right now"
+    timeout: 15000
+- takeScreenshot: account-intro-replay
+- tapOn: "Skip"
+# language: Arabic (RTL), a known AR label, then back to English
+- scrollUntilVisible:
+    element: "Language"
+    direction: UP
+    timeout: 20000
+- tapOn: "العربية"
+- extendedWaitUntil:
+    visible: "حسابي"
+    timeout: 20000
+- assertVisible: "اللغة"
+- assertVisible: "تسجيل الدخول"
+- assertVisible: "الرئيسية"
+- takeScreenshot: account-arabic-rtl
+- tapOn: "English"
+- extendedWaitUntil:
+    visible: "Language"
+    timeout: 20000
+- assertVisible: "Account"
+- takeScreenshot: account-english-again
