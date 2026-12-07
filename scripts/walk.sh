@@ -2,6 +2,7 @@
 # Opens the app in each variant (language, text size, dark mode) and screenshots it, records one video,
 # keeps the app's log, then runs any Maestro flows in flows/. Everything lands in out/ (encrypted later).
 set -u
+MRC=0
 mkdir -p out
 EXE=$(plutil -extract CFBundleExecutable raw "$APP/Info.plist")
 
@@ -93,3 +94,4 @@ fi
 [ -n "$REC" ] && kill -INT "$REC" 2> /dev/null; kill "$LOG" 2> /dev/null; wait 2> /dev/null
 mkdir -p out/crash; cp ~/Library/Logs/DiagnosticReports/*5argny* ~/Library/Logs/DiagnosticReports/*.ips out/crash/ 2> /dev/null; ls out/crash | wc -l | xargs echo "crash reports:"
 ls out | wc -l | xargs echo "files saved:"
+exit "$MRC"   # a failed flow fails the job (encrypt + upload still run: if: always())
