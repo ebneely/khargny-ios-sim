@@ -23,7 +23,7 @@ appId: com.khargny.app
           timeout: 20000
       - assertVisible: "Add your place and the 5argny team will review it.*"
       - tapOn:
-          text: "Find your place"
+          text: "Find your place.*"
           below: "Find your place"
       - inputText: "qqzzxx"
       - pressKey: Enter
@@ -50,7 +50,7 @@ appId: com.khargny.app
       - assertVisible: "Place name"
       - tapOn: "City: Choose the city"
       - extendedWaitUntil:
-          visible: "Search cities"
+          visible: "Search cities.*"
           timeout: 20000
       - takeScreenshot: place-add-city-sheet
       - tapOn: "Close"
