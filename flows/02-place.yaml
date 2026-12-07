@@ -1,0 +1,42 @@
+# Area 2b: open a place from Explore search, check its page, open the map chooser and cancel it. Nothing is called or saved.
+# The place page foot has "5argny!" (Take me there: opens the Which map? sheet) and, when the place has a phone, "Call".
+appId: com.khargny.app
+---
+- launchApp:
+    clearState: true
+- runFlow: ../subflows/skip-onboarding.yaml
+- runFlow: ../subflows/open-first-place.yaml
+- assertVisible: "5argny! Take me there"
+- takeScreenshot: place-top
+- scroll
+- takeScreenshot: place-scroll-1
+- scroll
+- takeScreenshot: place-scroll-2
+- scrollUntilVisible:
+    element: "Suggest a correction"
+    timeout: 60000
+- assertVisible: "Something not right here\\?"
+- takeScreenshot: place-bottom
+# "Open in Maps": the 5argny! button opens the Google / Apple chooser
+- tapOn: "5argny! Take me there"
+- extendedWaitUntil:
+    visible: "Which map\\?"
+    timeout: 15000
+- assertVisible: "Google Maps"
+- assertVisible: "Apple Maps"
+- takeScreenshot: place-maps-chooser
+- tapOn: "Close"
+- assertNotVisible: "Which map\\?"
+# Call: only when this place lists a phone; the sheet is opened and closed, "Call now" is never pressed
+- runFlow:
+    when:
+      visible: "Call"
+    commands:
+      - tapOn: "Call"
+      - assertVisible: "Call now"
+      - assertVisible: "Copy number"
+      - takeScreenshot: place-call-sheet
+      - tapOn: "Close"
+- tapOn: "Back"
+- assertVisible: "Explore"
+- takeScreenshot: place-back-to-list

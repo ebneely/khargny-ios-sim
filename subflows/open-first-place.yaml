@@ -1,0 +1,14 @@
+# Shared step: Explore tab -> search a common word -> open the first result (the place page).
+# GUESS: the first result card sits near 50%,55% on iPhone 16 (result cards are links named after the place, which we cannot know).
+appId: com.khargny.app
+---
+- tapOn: "Explore"
+- tapOn: "Search places, areas, food"
+- inputText: "coffee"
+- pressKey: Enter
+- evalScript: ${ var t = Date.now(); while (Date.now() - t < 5000) {} }
+- tapOn:
+    point: 50%,55%
+- extendedWaitUntil:
+    visible: "5argny! Take me there"
+    timeout: 30000
