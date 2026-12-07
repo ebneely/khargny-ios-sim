@@ -38,10 +38,15 @@ appId: com.khargny.app
 - extendedWaitUntil:
     visible: "Activities"
     timeout: 15000
-- tapOn: "Find an activity"
-- inputText: "coff"
-- pressKey: Enter
-- takeScreenshot: guest-explore-activity-search
+# the search box only shows with more than 8 activities
+- runFlow:
+    when:
+      visible: "Find an activity"
+    commands:
+      - tapOn: "Find an activity"
+      - inputText: "coff"
+      - pressKey: Enter
+      - takeScreenshot: guest-explore-activity-search
 - tapOn: "Close"
 # Filters: Open now on, apply, then reset
 - tapOn:
