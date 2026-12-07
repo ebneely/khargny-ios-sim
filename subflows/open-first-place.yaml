@@ -1,14 +1,18 @@
 # Shared step: Explore tab -> search a common word -> open the first result (the place page).
-# GUESS: the first result card sits near 50%,55% on iPhone 16 (result cards are links named after the place, which we cannot know).
+# Results are a 2-column grid; 50% is the gutter between the columns (a tap there hits nothing, run 47729650983).
+# Card names are data, so the first card is tapped by position: left column, upper part of its photo (27%,35%).
 appId: com.khargny.app
 ---
 - tapOn: "Explore"
 - tapOn: "Search places, areas, food"
 - inputText: "coffee"
 - pressKey: Enter
-- evalScript: ${ var t = Date.now(); while (Date.now() - t < 5000) {} }
+- extendedWaitUntil:
+    visible: "Filters"
+    timeout: 30000
+- evalScript: ${ var t = Date.now(); while (Date.now() - t < 3000) {} }
 - tapOn:
-    point: 50%,55%
+    point: 27%,35%
 - extendedWaitUntil:
     visible: "5argny! Take me there"
     timeout: 30000

@@ -1,6 +1,8 @@
 # Shared step: Account tab -> Sign in sheet -> email + password -> signed in (the Account screen shows "Sign out").
-# Needs env EMAIL and PASSWORD. The sheet fields are not in the accessibility tree (see keyboard-code.yaml), so they are
-# tapped by screen position. GUESS: sign-in shows the same first two slots as the sign-up sheet (37% email, 46% password).
+# Needs env EMAIL and PASSWORD (the sign-in sheet is email + password; no SMS code on this path).
+# Sheet bodies are not in the iOS accessibility tree (only the title, Close and "Bottom Sheet"), so the fields are tapped by
+# position, measured on the run 47729650983 screenshot of the sign-in sheet (iPhone 16): Email 70%, Password 79%, Sign in button 94%.
+# Return is pressed after each field (RN single-line inputs blur on submit) so the sheet is back at rest before the next tap.
 appId: com.khargny.app
 ---
 - tapOn: "Account"
@@ -8,20 +10,28 @@ appId: com.khargny.app
     visible: "Sign in"
     timeout: 30000
 - tapOn: "Sign in"
+- extendedWaitUntil:
+    visible: "Bottom Sheet"
+    timeout: 20000
 - evalScript: ${ var t = Date.now(); while (Date.now() - t < 3000) {} }
 - tapOn:
-    point: 50%,37%
+    point: 50%,70%
 - inputText: ${EMAIL}
 - pressKey: Enter
 - evalScript: ${ var t = Date.now(); while (Date.now() - t < 1500) {} }
 - tapOn:
-    point: 50%,46%
+    point: 50%,79%
 - inputText: ${PASSWORD}
 - pressKey: Enter
 - evalScript: ${ var t = Date.now(); while (Date.now() - t < 1500) {} }
 - takeScreenshot: sign-in-filled
-- tapOn:
-    point: 50%,94%
+# Return on the password field may already have submitted; press the button only while the sheet is still open
+- runFlow:
+    when:
+      visible: "Bottom Sheet"
+    commands:
+      - tapOn:
+          point: 50%,94%
 - extendedWaitUntil:
     visible: "Sign out"
     timeout: 45000

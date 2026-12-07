@@ -20,9 +20,9 @@ appId: com.khargny.app
 - scroll
 - scroll
 - takeScreenshot: home-bottom
-- scrollUntilVisible:
-    element: "Near you"
-    direction: UP
+# the feed is long and each swipe takes ~30 s on the simulator: tapping the current tab scrolls the list to the top (useScrollToTop)
+- tapOn: "Home"
+- extendedWaitUntil:
+    visible: "Near you"
     timeout: 60000
-- assertVisible: "Near you"
 - takeScreenshot: home-back-up

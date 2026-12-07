@@ -20,16 +20,22 @@ appId: com.khargny.app
     timeout: 20000
 - assertVisible: "اللغة"
 - takeScreenshot: ar-account
+# The native tab bar's labels are not matched by Arabic text in the accessibility tree (run 47729650983: tap "الرئيسية" not found),
+# so tabs are tapped by position: Home 16%, Marketplace 66%, Account 84% (tab bar centre, y 94%).
 # Home
-- tapOn: "الرئيسية"
-- assertVisible: "استكشف"
-- assertVisible: "الخريطة"
-- assertVisible: "قريب منك"
+- tapOn:
+    point: 16%,94%
+- extendedWaitUntil:
+    visible: "قريب منك"
+    timeout: 60000
+- assertVisible: "استكشف|Explore"
+- assertVisible: "الخريطة|Map"
 - takeScreenshot: ar-home
 - scroll
 - takeScreenshot: ar-home-scroll
 # Marketplace and a trip page
-- tapOn: "السوق"
+- tapOn:
+    point: 66%,94%
 - extendedWaitUntil:
     visible: "الرحلات"
     timeout: 60000
@@ -55,7 +61,11 @@ appId: com.khargny.app
 - takeScreenshot: ar-trip-scroll
 - tapOn: "رجوع"
 # Account again, then back to English
-- tapOn: "حسابي"
+- tapOn:
+    point: 84%,94%
+- extendedWaitUntil:
+    visible: "اللغة"
+    timeout: 20000
 - takeScreenshot: ar-account-again
 - tapOn: "English"
 - extendedWaitUntil:

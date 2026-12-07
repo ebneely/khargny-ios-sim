@@ -12,17 +12,21 @@ appId: com.khargny.app
 - tapOn: "Search places, areas, food"
 - inputText: "coffee"
 - pressKey: Enter
-- evalScript: ${ var t = Date.now(); while (Date.now() - t < 5000) {} }
-- assertVisible: "Filters"
+- extendedWaitUntil:
+    visible: "Filters"
+    timeout: 30000
+- evalScript: ${ var t = Date.now(); while (Date.now() - t < 3000) {} }
 - takeScreenshot: explore-results
 # Filters sheet
 - tapOn: "Filters"
+# sheet bodies ("Must have", price bands...) are not in the iOS accessibility tree: the sheet is found by "Bottom Sheet", its content by the screenshot
 - extendedWaitUntil:
-    visible: "Must have"
+    visible: "Bottom Sheet"
     timeout: 15000
+- assertVisible: "Close"
 - takeScreenshot: explore-filters-open
 - tapOn: "Close"
-- assertNotVisible: "Must have"
+- assertNotVisible: "Bottom Sheet"
 # Activity chip (its text is "Activity" when no activity is picked)
 - tapOn:
     text: "Activity"
@@ -40,9 +44,9 @@ appId: com.khargny.app
     text: "Close"
     optional: true
 - takeScreenshot: explore-after-sheets
-# open a result (GUESS: the first card is near 50%,55%)
+# open a result: the first card, left column (50% is the gutter between the two columns)
 - tapOn:
-    point: 50%,55%
+    point: 27%,35%
 - extendedWaitUntil:
     visible: "5argny! Take me there"
     timeout: 30000

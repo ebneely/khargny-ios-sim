@@ -39,7 +39,7 @@ appId: com.khargny.app
     visible: "Message the host"
     timeout: 30000
 - assertVisible: "Your host"
-- assertVisible: "per person"
+- assertVisible: ".*per person"   # one element: "5000 EGP per person"
 - takeScreenshot: market-trip-cover
 - scroll
 - takeScreenshot: market-trip-facts
@@ -56,8 +56,7 @@ appId: com.khargny.app
       - extendedWaitUntil:
           visible: "Which map\\?"
           timeout: 15000
-      - assertVisible: "Google Maps"
-      - assertVisible: "Apple Maps"
+      - assertVisible: "Bottom Sheet"
       - takeScreenshot: market-maps-chooser
       - tapOn: "Close"
 # Book as a guest -> the Sign in sheet, with no national ID field

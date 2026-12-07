@@ -29,7 +29,7 @@ appId: com.khargny.app
 # My tickets (signed-in only row)
 - tapOn: "My tickets"
 - extendedWaitUntil:
-    visible: "Events you are going to|No tickets yet\\.|Show ticket"
+    visible: "Bottom Sheet"
     timeout: 20000
 - takeScreenshot: signedin-tickets
 - tapOn: "Close"

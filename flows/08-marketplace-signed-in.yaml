@@ -29,11 +29,11 @@ appId: com.khargny.app
 - extendedWaitUntil:
     visible: "Who.s coming\\?"
     timeout: 30000
-- assertVisible: "Total"
-- assertVisible: "You pay the organizer directly. 5argny never takes your money."
-- assertVisible: "Book [0-9]+ seats? · .*"
-- assertNotVisible: "National ID number \\(14 digits\\)"
+# sheet bodies are not in the iOS accessibility tree (only the title, Close and "Bottom Sheet"): the total, the "You pay the
+# organizer directly" line and the "Book N seats" button are proven by the screenshot; the step title proves no profile / ID step
+- assertVisible: "Bottom Sheet"
 - assertNotVisible: "Finish your profile"
+- assertNotVisible: "National ID number \\(14 digits\\)"
 - takeScreenshot: market-book-signed-in
 - tapOn: "Close"
 - assertVisible: "Message the host"

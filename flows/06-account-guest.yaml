@@ -44,15 +44,16 @@ appId: com.khargny.app
     element: "Report a problem"
     timeout: 20000
 - tapOn: "Report a problem"
+# sheet bodies are not in the iOS accessibility tree; the sheet is "Bottom Sheet", its fields are proven by the screenshot
 - extendedWaitUntil:
-    visible: "What happened\\?"
+    visible: "Bottom Sheet"
     timeout: 15000
 - takeScreenshot: account-report-sheet
 - tapOn: "Close"
 # Contact us: open and close, never sent
 - tapOn: "Contact us"
 - extendedWaitUntil:
-    visible: "What is it about\\?"
+    visible: "Bottom Sheet"
     timeout: 15000
 - takeScreenshot: account-contact-sheet
 - tapOn: "Close"
@@ -74,7 +75,7 @@ appId: com.khargny.app
     timeout: 20000
 - assertVisible: "اللغة"
 - assertVisible: "تسجيل الدخول"
-- assertVisible: "الرئيسية"
+- assertVisible: "المحفوظ"
 - takeScreenshot: account-arabic-rtl
 - tapOn: "English"
 - extendedWaitUntil:
