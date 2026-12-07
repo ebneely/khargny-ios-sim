@@ -22,12 +22,12 @@ appId: com.khargny.app
             - evalScript: ${ output.a = 'Flow service A' + (Date.now() % 100000); output.b = 'Flow service B' + (Date.now() % 100000) }
             - tapOn: "Add a service|Add your first service"
             - tapOn:
-                text: "Service name in Arabic"
+                text: "Service name in Arabic.*"
                 below: "Service name in Arabic"
             - inputText: ${output.a}
             - pressKey: Enter
             - tapOn:
-                text: "Service name in English"
+                text: "Service name in English.*"
                 below: "Service name in English"
             - inputText: ${output.a}
             - pressKey: Enter
@@ -41,12 +41,12 @@ appId: com.khargny.app
                 timeout: 30000
             - tapOn: "Add a service"
             - tapOn:
-                text: "Service name in Arabic"
+                text: "Service name in Arabic.*"
                 below: "Service name in Arabic"
             - inputText: ${output.b}
             - pressKey: Enter
             - tapOn:
-                text: "Service name in English"
+                text: "Service name in English.*"
                 below: "Service name in English"
             - inputText: ${output.b}
             - pressKey: Enter
@@ -65,7 +65,7 @@ appId: com.khargny.app
                 visible: "Rename the service"
                 timeout: 20000
             - tapOn:
-                text: "Service name in English"
+                text: "Service name in English.*"
                 below: "Service name in English"
             - inputText: " x"
             - pressKey: Enter
@@ -78,7 +78,9 @@ appId: com.khargny.app
                 centerElement: true
                 timeout: 40000
             - takeScreenshot: place-write-service-renamed
-            - tapOn: ${'Move up ' + output.b + ' x'}
+            - tapOn:
+                text: ${'Move up ' + output.b + ' x'}
+                waitToSettleTimeoutMs: 300
             - extendedWaitUntil:
                 visible: "Services reordered\\."
                 timeout: 30000
@@ -94,17 +96,17 @@ appId: com.khargny.app
                 below: ${'Delete service ' + output.b + ' x'}
                 index: 0
             - tapOn:
-                text: "Item name in Arabic"
+                text: "Item name in Arabic.*"
                 below: "Item name in Arabic"
             - inputText: "Flow item"
             - pressKey: Enter
             - tapOn:
-                text: "Item name in English"
+                text: "Item name in English.*"
                 below: "Item name in English"
             - inputText: "Flow item"
             - pressKey: Enter
             - tapOn:
-                text: "Price \\(EGP\\)"
+                text: "Price \\(EGP\\).*"
                 below: "Price \\(EGP\\)"
             - inputText: "10"
             - scrollUntilVisible:
@@ -112,7 +114,7 @@ appId: com.khargny.app
                 centerElement: true
                 timeout: 30000
             - tapOn:
-                text: "Item description"
+                text: "Item description.*"
                 below: "Item description"
             - inputText: "Made by the iPhone flow check."
             - scrollUntilVisible:
@@ -136,7 +138,9 @@ appId: com.khargny.app
                 centerElement: true
                 timeout: 40000
             - tapOn: ${'Delete service ' + output.b + ' x'}
-            - tapOn: ${'Delete service ' + output.b + ' x'}
+            - tapOn:
+                text: ${'Delete service ' + output.b + ' x'}
+                waitToSettleTimeoutMs: 300
             - extendedWaitUntil:
                 visible: "Service and its items deleted\\."
                 timeout: 30000
@@ -148,7 +152,9 @@ appId: com.khargny.app
                 centerElement: true
                 timeout: 40000
             - tapOn: ${'Delete service ' + output.a}
-            - tapOn: ${'Delete service ' + output.a}
+            - tapOn:
+                text: ${'Delete service ' + output.a}
+                waitToSettleTimeoutMs: 300
             - extendedWaitUntil:
                 visible: "Service and its items deleted\\."
                 timeout: 30000
