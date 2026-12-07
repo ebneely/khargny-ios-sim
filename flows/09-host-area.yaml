@@ -1,0 +1,49 @@
+# Area 7c: the trip manager / host area, only when the test account has one (the Trip Manager row on Account).
+# Trips list, open the New trip form: no Trip/Event switch (B47-6, so no "Type" field), the cover picker is there (B47-5 flow).
+# Nothing is saved: the form is closed with Close, then the app goes back to the normal tabs. Without the row, the flow only signs in and out.
+appId: com.khargny.app
+---
+- launchApp:
+    clearState: true
+- runFlow: ../subflows/skip-onboarding.yaml
+- runFlow: ../subflows/sign-in.yaml
+- takeScreenshot: host-account
+- runFlow:
+    when:
+      visible: "Manage your trips"
+    commands:
+      - tapOn: "Trip Manager"
+      - extendedWaitUntil:
+          visible: "My trips"
+          timeout: 30000
+      - assertVisible: "Bookings"
+      - assertVisible: "Reviews"
+      - takeScreenshot: host-trips-list
+      - tapOn: "New trip"
+      - extendedWaitUntil:
+          visible: "Title \\(English\\)"
+          timeout: 20000
+      - assertNotVisible: "Type"
+      - assertNotVisible: "Event"
+      - takeScreenshot: host-new-trip-form
+      - scroll
+      - scroll
+      - scroll
+      - assertVisible: "Cover photo"
+      - assertVisible: "Choose a cover photo"
+      - takeScreenshot: host-cover-picker
+      - tapOn: "Close"
+      - tapOn: "Back to 5argny"
+      - extendedWaitUntil:
+          visible: "Account"
+          timeout: 30000
+- tapOn: "Account"
+- scrollUntilVisible:
+    element: "Sign out"
+    direction: UP
+    timeout: 20000
+- tapOn: "Sign out"
+- extendedWaitUntil:
+    visible: "Sign in or create an account"
+    timeout: 30000
+- takeScreenshot: host-signed-out
