@@ -38,7 +38,11 @@ appId: com.khargny.app
 - takeScreenshot: market-book-signed-in
 - tapOn: "Close"
 - assertVisible: "Message the host"
-# sign out from Account
+# sign out from Account: the trip page is a sheet with no tab bar, go Back first
+- tapOn: "Back"
+- extendedWaitUntil:
+    visible: "Account"
+    timeout: 15000
 - tapOn: "Account"
 - scrollUntilVisible:
     element: "Sign out"

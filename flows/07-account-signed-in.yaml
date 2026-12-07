@@ -34,7 +34,12 @@ appId: com.khargny.app
     timeout: 20000
 - takeScreenshot: signedin-tickets
 - tapOn: "Close"
-# Notifications
+# Notifications: the row can sit under the floating tab bar, scroll it to the middle first
+- scrollUntilVisible:
+    element: "Notifications.*"
+    direction: DOWN
+    centerElement: true
+    timeout: 20000
 - tapOn: "Notifications.*"
 - extendedWaitUntil:
     visible: "Notifications"
