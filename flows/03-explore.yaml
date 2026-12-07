@@ -4,12 +4,16 @@ appId: com.khargny.app
 - launchApp:
     clearState: true
 - runFlow: ../subflows/skip-onboarding.yaml
-- tapOn: "Explore"
+- tapOn:
+    text: "Explore"
+    waitToSettleTimeoutMs: 1000
 - extendedWaitUntil:
     visible: "Search places, areas, food"
     timeout: 30000
 - takeScreenshot: explore-start
-- tapOn: "Search places, areas, food"
+- tapOn:
+    text: "Search places, areas, food"
+    waitToSettleTimeoutMs: 1000
 - inputText: "coffee"
 - pressKey: Enter
 - extendedWaitUntil:
@@ -18,31 +22,45 @@ appId: com.khargny.app
 - evalScript: ${ var t = Date.now(); while (Date.now() - t < 3000) {} }
 - takeScreenshot: explore-results
 # Filters sheet
-- tapOn: "Filters"
+- tapOn:
+    text: "Filters"
+    waitToSettleTimeoutMs: 1000
 - extendedWaitUntil:
     visible: "Must have"
     timeout: 15000
 - assertVisible: "Price per person"
-- assertVisible: "Open now"
+# the Open now switch row reads "Open now, Open now"
+- assertVisible: "Open now.*"
 - takeScreenshot: explore-filters-open
-- tapOn: "Close"
+- tapOn:
+    text: "Close"
+    waitToSettleTimeoutMs: 1000
 - assertNotVisible: "Must have"
-# Activity chip (its text is "Activity" when no activity is picked)
+# Activity pill -> its sheet
 - tapOn:
     text: "Activity"
-    optional: true
+    waitToSettleTimeoutMs: 1000
+- extendedWaitUntil:
+    visible: "Activities"
+    timeout: 15000
+- assertVisible: "Open now.*"
 - takeScreenshot: explore-activity-open
 - tapOn:
     text: "Close"
-    optional: true
-# Where chip: the location bar is a radio group named "Where"
+    waitToSettleTimeoutMs: 1000
+- assertNotVisible: "Activities"
+# Where: the first pill of the location bar -> the City sheet
 - tapOn:
-    text: "Where"
-    optional: true
+    text: "All Egypt"
+    waitToSettleTimeoutMs: 1000
+- extendedWaitUntil:
+    visible: "City"
+    timeout: 15000
 - takeScreenshot: explore-where-open
 - tapOn:
     text: "Close"
-    optional: true
+    waitToSettleTimeoutMs: 1000
+- assertNotVisible: "City"
 - takeScreenshot: explore-after-sheets
 # open a result: the first card, left column (50% is the gutter between the two columns)
 - tapOn:
@@ -51,5 +69,7 @@ appId: com.khargny.app
     visible: "5argny! Take me there"
     timeout: 30000
 - takeScreenshot: explore-result-open
-- tapOn: "Back"
+- tapOn:
+    text: "Back"
+    waitToSettleTimeoutMs: 1000
 - assertVisible: "Explore"

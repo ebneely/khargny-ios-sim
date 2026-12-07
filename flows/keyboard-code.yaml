@@ -6,22 +6,7 @@ appId: com.khargny.app
 ---
 - launchApp:
     clearState: true
-- tapOn:
-    text: "Allow While Using App"
-    optional: true
-- extendedWaitUntil:
-    visible: "Skip"
-    timeout: 60000
-- tapOn: "Skip"
-- tapOn:
-    text: "Don’t Allow"
-    optional: true
-- tapOn:
-    text: "Allow While Using App"
-    optional: true
-- extendedWaitUntil:
-    visible: "Account"
-    timeout: 30000
+- runFlow: ../subflows/skip-onboarding.yaml
 - tapOn: "Account"
 - extendedWaitUntil:
     visible: "Create account"

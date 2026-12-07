@@ -8,24 +8,31 @@ appId: com.khargny.app
     timeout: 60000
 - assertVisible: "Skip"
 - takeScreenshot: onboarding-slide1
-- tapOn: "Next"
+- tapOn:
+    text: "Next"
+    waitToSettleTimeoutMs: 1000
 - assertVisible: "Go by your mood"
 - takeScreenshot: onboarding-slide2
-- tapOn: "Next"
+- tapOn:
+    text: "Next"
+    waitToSettleTimeoutMs: 1000
 - assertVisible: "Can.t decide\\? 5argny!"
 - takeScreenshot: onboarding-slide3
-- tapOn: "Next"
+- tapOn:
+    text: "Next"
+    waitToSettleTimeoutMs: 1000
 - assertVisible: "Keep the good ones"
 - takeScreenshot: onboarding-slide4
-- tapOn: "Next"
+- tapOn:
+    text: "Next"
+    waitToSettleTimeoutMs: 1000
 - assertVisible: "See what's near you"
 - assertVisible: "Allow location"
 - assertVisible: "Not now"
 - takeScreenshot: onboarding-slide5
-- tapOn: "Allow location"
 - tapOn:
-    text: "Allow While Using App"
-    optional: true
+    text: "Allow location"
+    waitToSettleTimeoutMs: 1000
 - extendedWaitUntil:
     visible: "Account"
     timeout: 30000

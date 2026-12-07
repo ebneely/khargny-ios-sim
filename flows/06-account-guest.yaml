@@ -6,7 +6,9 @@ appId: com.khargny.app
 - launchApp:
     clearState: true
 - runFlow: ../subflows/skip-onboarding.yaml
-- tapOn: "Account"
+- tapOn:
+    text: "Account"
+    waitToSettleTimeoutMs: 1000
 - extendedWaitUntil:
     visible: "Sign in or create an account"
     timeout: 30000
@@ -57,12 +59,16 @@ appId: com.khargny.app
 - takeScreenshot: account-contact-sheet
 - tapOn: "Close"
 # Show the intro again, then Skip it
-- tapOn: "Show the intro again"
+- tapOn:
+    text: "Show the intro again"
+    waitToSettleTimeoutMs: 1000
 - extendedWaitUntil:
     visible: "Where to go, right now"
     timeout: 15000
 - takeScreenshot: account-intro-replay
-- tapOn: "Skip"
+- tapOn:
+    text: "Skip"
+    waitToSettleTimeoutMs: 1000
 # language: Arabic (RTL), a known AR label, then back to English
 - scrollUntilVisible:
     element: "Language"

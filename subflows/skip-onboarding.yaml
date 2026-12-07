@@ -1,20 +1,22 @@
 # Shared step (not a flow: lives outside flows/ so `maestro test flows` does not run it on its own).
-# From a fresh launch: dismiss the OS location alert if it shows, Skip the intro, land on the tab bar.
+# From a fresh launch: Skip the intro, land on the tab bar. No permission-alert taps: launchApp grants permissions, the alert never showed in run 47741989063.
+# The tab bar is in the tree UNDER the intro, so "Account" alone proves nothing: Skip must be gone (run 47741989063, flow 07: a lost Skip tap).
 appId: com.khargny.app
 ---
-- tapOn:
-    text: "Allow While Using App"
-    optional: true
 - extendedWaitUntil:
     visible: "Skip"
     timeout: 60000
-- tapOn: "Skip"
 - tapOn:
-    text: "Don’t Allow"
-    optional: true
-- tapOn:
-    text: "Allow While Using App"
-    optional: true
+    text: "Skip"
+    waitToSettleTimeoutMs: 1000
+- runFlow:
+    when:
+      visible: "Skip"
+    commands:
+      - tapOn: "Skip"
+- extendedWaitUntil:
+    notVisible: "Skip"
+    timeout: 30000
 - extendedWaitUntil:
     visible: "Account"
     timeout: 30000

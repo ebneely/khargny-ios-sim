@@ -1,36 +1,42 @@
-# Shared step: Account tab -> Sign in sheet -> email + password -> signed in (the Account screen shows "Sign out").
-# Needs env EMAIL and PASSWORD (the sign-in sheet is email + password; no SMS code on this path).
-# The fields are tapped by position (the TextInputs have no label of their own), measured on the run 47729650983 screenshot of the sign-in sheet (iPhone 16): Email 70%, Password 79%, Sign in button 94%.
-# Return is pressed after each field (RN single-line inputs blur on submit) so the sheet is back at rest before the next tap.
+# Shared step: Account tab -> Sign in sheet -> email + password -> signed in (the Account card shows "Delete account", never tapped).
+# Needs env EMAIL and PASSWORD of an EXISTING account with a verified phone (see SIGN-IN.md).
+# Each field has the same text as the label above it, so the field is the match below the label.
+# Return after the email blurs the field, so the sheet is back at rest before the next tap.
 appId: com.khargny.app
 ---
-- tapOn: "Account"
-- extendedWaitUntil:
-    visible: "Sign in"
-    timeout: 30000
-- tapOn: "Sign in"
-- extendedWaitUntil:
-    visible: "Password"
-    timeout: 20000
-- evalScript: ${ var t = Date.now(); while (Date.now() - t < 3000) {} }
 - tapOn:
-    point: 50%,70%
+    text: "Account"
+    waitToSettleTimeoutMs: 1000
+- extendedWaitUntil:
+    visible: "Sign in or create an account"
+    timeout: 30000
+- tapOn:
+    text: "Sign in"
+    waitToSettleTimeoutMs: 1000
+- extendedWaitUntil:
+    visible: "I'm new here"
+    timeout: 20000
+- tapOn:
+    text: "Email"
+    below: "Email"
+    waitToSettleTimeoutMs: 1000
 - inputText: ${EMAIL}
 - pressKey: Enter
-- evalScript: ${ var t = Date.now(); while (Date.now() - t < 1500) {} }
 - tapOn:
-    point: 50%,79%
+    text: "Password"
+    below: "Password"
+    waitToSettleTimeoutMs: 1000
 - inputText: ${PASSWORD}
 - pressKey: Enter
-- evalScript: ${ var t = Date.now(); while (Date.now() - t < 1500) {} }
 - takeScreenshot: sign-in-filled
-# Return on the password field may already have submitted; press the button only while the sheet is still open
-- runFlow:
-    when:
-      visible: "Password"
-    commands:
-      - tapOn:
-          point: 50%,94%
+- tapOn:
+    text: "Sign in"
+    below: "I'm new here"
+    waitToSettleTimeoutMs: 1000
 - extendedWaitUntil:
-    visible: "Sign out"
+    visible: "Delete account|Wrong email or password|Verify your phone"
     timeout: 45000
+# these two fail here on purpose: the TEST_EMAIL / TEST_PASSWORD account is the problem, not the flow
+- assertNotVisible: "Wrong email or password"
+- assertNotVisible: "Verify your phone"
+- assertVisible: "Delete account"

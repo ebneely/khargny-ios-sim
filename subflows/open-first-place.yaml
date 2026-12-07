@@ -3,8 +3,12 @@
 # Card names are data, so the first card is tapped by position: left column, upper part of its photo (27%,35%).
 appId: com.khargny.app
 ---
-- tapOn: "Explore"
-- tapOn: "Search places, areas, food"
+- tapOn:
+    text: "Explore"
+    waitToSettleTimeoutMs: 1000
+- tapOn:
+    text: "Search places, areas, food"
+    waitToSettleTimeoutMs: 1000
 - inputText: "coffee"
 - pressKey: Enter
 - extendedWaitUntil:

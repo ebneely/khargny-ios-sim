@@ -27,14 +27,14 @@ appId: com.khargny.app
 - takeScreenshot: signedin-mytrips
 - tapOn: "Back"
 # My tickets (signed-in only row)
-- tapOn: "My tickets"
+- tapOn: "My tickets.*"
 - extendedWaitUntil:
     visible: "No tickets yet\\.|Show ticket|Past"
     timeout: 20000
 - takeScreenshot: signedin-tickets
 - tapOn: "Close"
 # Notifications
-- tapOn: "Notifications"
+- tapOn: "Notifications.*"
 - extendedWaitUntil:
     visible: "Notifications"
     timeout: 20000

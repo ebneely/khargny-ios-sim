@@ -10,9 +10,9 @@ appId: com.khargny.app
 - takeScreenshot: host-account
 - runFlow:
     when:
-      visible: "Manage your trips"
+      visible: ".*Manage your trips.*"
     commands:
-      - tapOn: "Trip Manager"
+      - tapOn: ".*Manage your trips.*"
       - extendedWaitUntil:
           visible: "My trips"
           timeout: 30000
