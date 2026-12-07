@@ -8,22 +8,7 @@ appId: com.khargny.app
     clearKeychain: true
 - runFlow: ../subflows/skip-onboarding.yaml
 - runFlow: ../subflows/sign-in.yaml
-- tapOn: "Marketplace"
-- extendedWaitUntil:
-    visible: "Trips"
-    timeout: 60000
-- tapOn:
-    text: "Test"
-    optional: true
-- runFlow:
-    when:
-      notVisible: "Message the host"
-    commands:
-      - tapOn:
-          point: 50%,45%
-- extendedWaitUntil:
-    visible: "Message the host"
-    timeout: 30000
+- runFlow: ../subflows/open-trip.yaml
 - takeScreenshot: market-in-trip
 # Book
 - tapOn: "Book, .*"

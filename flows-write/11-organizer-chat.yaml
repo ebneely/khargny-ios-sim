@@ -22,10 +22,16 @@ appId: com.khargny.app
 - extendedWaitUntil:
     visible: "Message the host"
     timeout: 20000
+- tapOn:
+    text: "Not Now"
+    optional: true
 - tapOn: "Book, .*"
 - extendedWaitUntil:
     visible: "Who.s coming\\?|This is your own trip"
     timeout: 30000
+- tapOn:
+    text: "Not Now"
+    optional: true
 - tapOn:
     text: "I accept: .*"
     optional: true

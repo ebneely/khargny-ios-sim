@@ -32,7 +32,11 @@ appId: com.khargny.app
       - tapOn: "Search cities.*"
       # a part of the name, so the search box itself is not the match
       - inputText: "cair"
+      - pressKey: Enter   # closes the search keyboard (hideKeyboard swipes, which can close the sheet)
       - tapOn: "Cairo"
+      - extendedWaitUntil:
+          visible: "City: Cairo"
+          timeout: 15000
       - runFlow: ../subflows/pause.yaml
       - runFlow:
           when:
@@ -40,6 +44,7 @@ appId: com.khargny.app
           commands:
             - tapOn: "Search areas.*"
             - inputText: "maad"
+            - pressKey: Enter   # closes the search keyboard (hideKeyboard swipes, which can close the sheet)
             - tapOn: "Maadi"
       - scrollUntilVisible:
           element: "Google Maps link"

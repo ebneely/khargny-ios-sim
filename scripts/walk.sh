@@ -74,7 +74,19 @@ if ls flows/*.yaml > /dev/null 2>&1; then
     report_new
   done
   report_new   # flows that finished after the last poll
-  wait "$MPID" && echo "maestro flows passed" || echo "maestro flows failed (details in the encrypted results)"
+  wait "$MPID"; MRC=$?
+  # A dead iOS driver fails every later flow at launchApp (run 47856987606): retry the failed ones once in a fresh session.
+  RETRY=$(grep -E '^\[Failed\]' out/maestro.txt | sed -E 's/^\[Failed\] ([A-Za-z0-9._-]+).*/flows\/\1.yaml/' | while read -r f; do [ -f "$f" ] && echo "$f"; done)
+  if [ "$MRC" -ne 0 ] && [ -n "$RETRY" ]; then
+    echo "retrying $(echo "$RETRY" | wc -l | tr -d ' ') failed flows in a fresh driver session"
+    # shellcheck disable=SC2086
+    maestro --device "$UDID" test $RETRY -e PHONE="$PHONE" -e EMAIL="$TEST_EMAIL" -e PASSWORD="$TEST_PASSWORD" -e CUSTOMER_EMAIL="${TEST_CUSTOMER_EMAIL:-}" -e CUSTOMER_PASSWORD="${TEST_CUSTOMER_PASSWORD:-}" --test-output-dir out/maestro-retry > out/maestro-retry.txt 2>&1; MRC=$?
+    grep -E '^\[(Passed|Failed)\]' out/maestro-retry.txt | sed -E 's/^\[(Passed|Failed)\] ([A-Za-z0-9._-]+) ?(\([^)]*\))?.*/retry: \1 \2 \3/'
+    for CJ in $(grep -E '^\[Failed\]' out/maestro-retry.txt | sed -E 's/^\[Failed\] ([A-Za-z0-9._-]+).*/\1/' | while read -r n; do ls out/maestro-retry/*/"$n"/commands.json 2> /dev/null | head -1; done); do
+      echo "::group::retry failed $(basename "$(dirname "$CJ")")"; python3 scripts/flow_steps.py "$CJ" || true; echo "::endgroup::"
+    done
+  fi
+  [ "$MRC" -eq 0 ] && echo "maestro flows passed" || echo "maestro flows failed (details in the encrypted results)"
   [ -n "${GITHUB_STEP_SUMMARY:-}" ] && python3 scripts/flow_steps.py --summary out/maestro >> "$GITHUB_STEP_SUMMARY" || true
 fi
 

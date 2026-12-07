@@ -72,7 +72,6 @@ appId: com.khargny.app
 - tapOn: "Cancel"
 - scrollUntilVisible:
     element: "Add a video|Replace the video"
-    centerElement: true
     timeout: 20000
 - tapOn: "Add a video|Replace the video"
 - runFlow: ../subflows/pause.yaml
