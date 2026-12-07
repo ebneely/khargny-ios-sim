@@ -20,13 +20,19 @@ appId: com.khargny.app
     visible: "See everything for .coffee."
     timeout: 20000
 - takeScreenshot: guest-search-results
+# the x closes the search and goes back, so the field is opened again
 - tapOn: "Clear search"
+- tapOn:
+    text: "Search places, areas, food.*"
+    waitToSettleTimeoutMs: 1000
+- extendedWaitUntil:
+    visible: "Right now"
+    timeout: 20000
 - inputText: "qqzzxx"
 - extendedWaitUntil:
     visible: "Nothing for .qqzzxx. yet"
     timeout: 20000
 - takeScreenshot: guest-search-nothing
-- tapOn: "Clear search"
 - tapOn: "Cancel"
 # a submitted word is remembered, and can be removed
 - tapOn: "Search places, areas, food"
@@ -34,10 +40,10 @@ appId: com.khargny.app
 - pressKey: Enter
 - runFlow: ../subflows/pause.yaml
 - takeScreenshot: guest-search-submitted
-- tapOn: "Search places, areas, food|coffee"
+- tapOn: "Clear search"
 - tapOn:
-    text: "Clear search"
-    optional: true
+    text: "Search places, areas, food.*"
+    waitToSettleTimeoutMs: 1000
 - extendedWaitUntil:
     visible: "Recent"
     timeout: 15000
