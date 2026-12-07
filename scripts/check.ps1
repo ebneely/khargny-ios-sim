@@ -5,12 +5,14 @@ param(
   [string]$Device = 'iPhone 16',
   [switch]$FlowsOnly,                                 # skip the variant screenshots and video (about 10 min faster)
   [string]$Repo = 'ebneely/khargny-ios-sim',
-  [string]$Key = "$HOME\.khargny-ios-sim\key.txt"
+  [string]$Key = "$HOME\.khargny-ios-sim\key.txt",
+  [string]$RunId                                      # only wait for and fetch this existing run (no new build link, no new run)
 )
 $ErrorActionPreference = 'Stop'
 $cm = @{ 'x-auth-token' = [Environment]::GetEnvironmentVariable('CODEMAGIC_TOKEN', 'User') }
 $env:GH_TOKEN = (gh auth token -u VOLTA007)           # the account that administers the ebneely org
 
+if ($RunId) { $id = $RunId } else {
 if (-not $BuildId) {
   $builds = (Invoke-RestMethod -Headers $cm -Uri 'https://api.codemagic.io/builds?appId=6a5e35c46e0e42e2cda40b7f').builds
   $BuildId = ($builds | ? { $_.fileWorkflowId -eq 'ios-simulator' -and $_.status -eq 'finished' } | Select -First 1)._id
@@ -31,8 +33,11 @@ gh workflow run iphone-check.yml -R $Repo -f device="$Device" -f flows_only=$($F
 do { Start-Sleep 5; $run = gh run list -R $Repo -w iphone-check.yml -L 1 --json databaseId,createdAt | ConvertFrom-Json } `
   until ($run -and [datetime]$run[0].createdAt -ge $before.ToUniversalTime().AddSeconds(-30))
 $id = $run[0].databaseId
+}
 "run https://github.com/$Repo/actions/runs/$id"
-gh run watch $id -R $Repo --exit-status > $null; $ok = $LASTEXITCODE -eq 0
+# Poll instead of `gh run watch`: one GitHub 502 made watch exit while the run kept going.
+do { Start-Sleep 60; $st = gh run view $id -R $Repo --json status,conclusion 2>$null | ConvertFrom-Json } until ($st -and $st.status -eq 'completed')
+$ok = $st.conclusion -eq 'success'
 
 $dir = Join-Path $env:TEMP "khargny-ios-sim\$id"
 New-Item -ItemType Directory -Force $dir | Out-Null
