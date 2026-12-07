@@ -29,7 +29,7 @@ appId: com.khargny.app
                 centerElement: true
                 timeout: 40000
             - tapOn:
-                text: "TikTok"
+                text: "TikTok.*"
                 below: "TikTok"
             - inputText: "flowcheck"
             - pressKey: Enter
@@ -37,7 +37,9 @@ appId: com.khargny.app
                 element: "Save"
                 centerElement: true
                 timeout: 30000
-            - tapOn: "Save"
+            - tapOn:
+                text: "Save"
+                waitToSettleTimeoutMs: 300
             - extendedWaitUntil:
                 visible: "Saved\\. Visitors see the changes now\\.|Write the name and the description in Arabic and English\\."
                 timeout: 30000
@@ -61,7 +63,9 @@ appId: com.khargny.app
                       element: "Save"
                       centerElement: true
                       timeout: 30000
-                  - tapOn: "Save"
+                  - tapOn:
+                      text: "Save"
+                      waitToSettleTimeoutMs: 300
                   - extendedWaitUntil:
                       visible: "Saved\\. Visitors see the changes now\\."
                       timeout: 30000
@@ -97,7 +101,9 @@ appId: com.khargny.app
                 element: "Save hours"
                 centerElement: true
                 timeout: 40000
-            - tapOn: "Save hours"
+            - tapOn:
+                text: "Save hours"
+                waitToSettleTimeoutMs: 300
             - extendedWaitUntil:
                 visible: "Opening hours saved\\."
                 timeout: 30000
@@ -115,7 +121,9 @@ appId: com.khargny.app
                 element: "Save hours"
                 centerElement: true
                 timeout: 40000
-            - tapOn: "Save hours"
+            - tapOn:
+                text: "Save hours"
+                waitToSettleTimeoutMs: 300
             - extendedWaitUntil:
                 visible: "Opening hours saved\\."
                 timeout: 30000
@@ -133,14 +141,16 @@ appId: com.khargny.app
           timeout: 30000
       - tapOn: "Something else"
       - tapOn:
-          text: "Details"
+          text: "Details.*"
           below: "Details"
       - inputText: "Flow check request"
       - scrollUntilVisible:
           element: "Send request"
           centerElement: true
           timeout: 30000
-      - tapOn: "Send request"
+      - tapOn:
+          text: "Send request"
+          waitToSettleTimeoutMs: 300
       - extendedWaitUntil:
           visible: "Your request was sent\\..*"
           timeout: 30000
