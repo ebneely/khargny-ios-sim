@@ -1,0 +1,19 @@
+# Organizer, after 56-customer-cancel (skipped without the customer secrets): the booking reads Cancelled.
+appId: com.khargny.app
+---
+- runFlow:
+    when:
+      true: ${CUSTOMER_EMAIL != ''}
+    commands:
+      - runFlow: ../subflows/start.yaml
+      - runFlow: ../subflows/sign-in.yaml
+      - runFlow: ../subflows/open-manager.yaml
+      - tapOn: "Bookings"
+      - extendedWaitUntil:
+          visible: "Test"
+          timeout: 30000
+      - tapOn: "Test"
+      - extendedWaitUntil:
+          visible: ".*Cancelled.*"
+          timeout: 30000
+      - takeScreenshot: organizer-bookings-cancelled

@@ -1,0 +1,187 @@
+# Organizer, Trip Manager, read only: numbers, the Test trip's edit form and every picker (nothing saved, media pickers
+# cancelled), Bookings, Chat, Reviews, Scan, Account (verification validation, payouts), back to the app.
+# Not tapped: Call / WhatsApp on a booking (they leave the app at once, there is no chooser to cancel).
+appId: com.khargny.app
+---
+- runFlow: ../subflows/start.yaml
+- runFlow: ../subflows/sign-in.yaml
+- runFlow: ../subflows/open-manager.yaml
+- assertVisible: "Bookings"
+- assertVisible: "Chat"
+- assertVisible: "Reviews"
+- assertVisible: "Scan"
+- takeScreenshot: organizer-trips-home
+- scrollUntilVisible:
+    element: ".*Test.*seats booked.*"
+    centerElement: true
+    timeout: 30000
+- takeScreenshot: organizer-trips-list
+- tapOn: ".*Test.*seats booked.*"
+- extendedWaitUntil:
+    visible: "Edit trip"
+    timeout: 20000
+- takeScreenshot: organizer-trip-edit
+- scrollUntilVisible:
+    element: "Departure city: .*"
+    centerElement: true
+    timeout: 20000
+- tapOn: "Departure city: .*"
+- extendedWaitUntil:
+    visible: "Search for a city"
+    timeout: 20000
+- tapOn: "Search for a city"
+- inputText: "qqzzxx"
+- extendedWaitUntil:
+    visible: "No city matches .*"
+    timeout: 20000
+- takeScreenshot: organizer-trip-city-picker
+- tapOn:
+    text: "Close"
+    below:
+      text: "Edit trip"
+    optional: true
+- runFlow:
+    when:
+      visible: "Search for a city|qqzzxx"
+    commands:
+      - tapOn: "Close"
+- tapOn: "Destination: .*"
+- extendedWaitUntil:
+    visible: "Search for a destination"
+    timeout: 20000
+- takeScreenshot: organizer-trip-destination-picker
+- tapOn: "Close"
+- tapOn: "Start: .*"
+- extendedWaitUntil:
+    visible: "Trip dates"
+    timeout: 20000
+- assertVisible: "Today"
+- assertVisible: "Tomorrow"
+- tapOn: "Next month"
+- tapOn: "Previous month"
+- takeScreenshot: organizer-trip-dates
+- tapOn: "Close"
+- scrollUntilVisible:
+    element: "Departure time \\(optional\\).*"
+    centerElement: true
+    timeout: 20000
+- tapOn: "Departure time \\(optional\\).*"
+- runFlow: ../subflows/pause.yaml
+- takeScreenshot: organizer-trip-time-picker
+- tapOn: "Close"
+- scrollUntilVisible:
+    element: "Change the cover photo|Choose a cover photo"
+    centerElement: true
+    timeout: 30000
+- tapOn: "Change the cover photo|Choose a cover photo"
+- runFlow: ../subflows/pause.yaml
+- takeScreenshot: organizer-trip-cover-picker
+- tapOn: "Cancel"
+- scrollUntilVisible:
+    element: "Add a video|Replace the video"
+    centerElement: true
+    timeout: 20000
+- tapOn: "Add a video|Replace the video"
+- runFlow: ../subflows/pause.yaml
+- takeScreenshot: organizer-trip-video-picker
+- tapOn: "Cancel"
+- scrollUntilVisible:
+    element: "Cancel this trip"
+    timeout: 20000
+- takeScreenshot: organizer-trip-edit-bottom
+- tapOn: "Close"
+- tapOn: "Bookings"
+- extendedWaitUntil:
+    visible: "Test"
+    timeout: 30000
+- tapOn: "Test"
+- runFlow: ../subflows/pause.yaml
+- takeScreenshot: organizer-bookings
+- tapOn: "Chat"
+- runFlow: ../subflows/pause.yaml
+- takeScreenshot: organizer-chat-list
+- tapOn: "Reviews"
+- runFlow: ../subflows/pause.yaml
+- takeScreenshot: organizer-reviews
+- runFlow:
+    when:
+      visible: "Report review"
+    commands:
+      - tapOn:
+          text: "Report review"
+          index: 0
+      - runFlow: ../subflows/pause.yaml
+      - takeScreenshot: organizer-reviews-report-sheet
+      - tapOn: "Close"
+- runFlow:
+    when:
+      visible: "Reply|Edit reply"
+    commands:
+      - tapOn:
+          text: "Reply|Edit reply"
+          index: 0
+      - extendedWaitUntil:
+          visible: "Send reply"
+          timeout: 15000
+      - takeScreenshot: organizer-reviews-reply-sheet
+      - tapOn: "Close"
+- tapOn: "Scan"
+- runFlow: ../subflows/pause.yaml
+# the simulator has no camera: the permission, invitation or locked screen
+- takeScreenshot: organizer-scan
+- tapOn: "Account"
+- extendedWaitUntil:
+    visible: "Travel Manager"
+    timeout: 20000
+- takeScreenshot: organizer-account
+- runFlow:
+    when:
+      visible: ".*Get verified by 5argny.*"
+    commands:
+      - tapOn: ".*Get verified by 5argny.*"
+      - extendedWaitUntil:
+          visible: "Verification"
+          timeout: 20000
+      - takeScreenshot: organizer-verify
+      - runFlow:
+          when:
+            visible: "Verification documents"
+          commands:
+            - scrollUntilVisible:
+                element: "Choose a picture"
+                centerElement: true
+                timeout: 30000
+            - tapOn:
+                text: "Choose a picture"
+                index: 0
+            - runFlow: ../subflows/pause.yaml
+            - tapOn: "Cancel"
+            - scrollUntilVisible:
+                element: "Send for review"
+                centerElement: true
+                timeout: 30000
+            - tapOn: "Send for review"
+            - extendedWaitUntil:
+                visible: "Check the highlighted fields\\."
+                timeout: 10000
+            - takeScreenshot: organizer-verify-validation
+      - scrollUntilVisible:
+          element: "Back"
+          direction: UP
+          timeout: 30000
+      - tapOn: "Back"
+- runFlow:
+    when:
+      visible: ".*Payouts.*"
+    commands:
+      - tapOn: ".*Payouts.*"
+      - runFlow: ../subflows/pause.yaml
+      - takeScreenshot: organizer-payouts
+      - tapOn: "Back"
+- tapOn:
+    text: "Back to 5argny"
+    index: 0
+- extendedWaitUntil:
+    visible: "Marketplace"
+    timeout: 30000
+- takeScreenshot: organizer-back-in-app

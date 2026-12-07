@@ -1,0 +1,43 @@
+# Organizer in Arabic (RTL), read only: every Trip Manager tab and the New trip form (closed, nothing saved).
+appId: com.khargny.app
+---
+- runFlow: ../subflows/start.yaml
+- runFlow: ../subflows/sign-in.yaml
+- runFlow: ../subflows/arabic.yaml
+- scrollUntilVisible:
+    element: ".*إدارة رحلاتك.*"
+    centerElement: true
+    direction: UP
+    timeout: 30000
+- takeScreenshot: arabic-organizer-account-row
+- tapOn: ".*إدارة رحلاتك.*"
+- extendedWaitUntil:
+    visible: "رحلة جديدة"
+    timeout: 40000
+- takeScreenshot: arabic-organizer-trips
+- tapOn: "رحلة جديدة"
+- extendedWaitUntil:
+    visible: "العنوان بالإنجليزي"
+    timeout: 20000
+- takeScreenshot: arabic-organizer-new-trip
+- tapOn: "قفل"
+- tapOn: "الحجوزات"
+- runFlow: ../subflows/pause.yaml
+- takeScreenshot: arabic-organizer-bookings
+- tapOn: "الشات"
+- runFlow: ../subflows/pause.yaml
+- takeScreenshot: arabic-organizer-chat
+- tapOn: "التقييمات"
+- runFlow: ../subflows/pause.yaml
+- takeScreenshot: arabic-organizer-reviews
+- tapOn: "امسح"
+- runFlow: ../subflows/pause.yaml
+- takeScreenshot: arabic-organizer-scan
+- tapOn: "حسابي"
+- extendedWaitUntil:
+    visible: "مدير الرحلات"
+    timeout: 20000
+- takeScreenshot: arabic-organizer-account
+- tapOn:
+    text: "ارجع لخرجني"
+    index: 0

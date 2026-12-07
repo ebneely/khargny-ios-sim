@@ -1,0 +1,11 @@
+# Signed in on the Account tab -> the Trip Manager (My trips).
+appId: com.khargny.app
+---
+- scrollUntilVisible:
+    element: ".*Manage your trips.*"
+    centerElement: true
+    timeout: 30000
+- tapOn: ".*Manage your trips.*"
+- extendedWaitUntil:
+    visible: "New trip"
+    timeout: 40000

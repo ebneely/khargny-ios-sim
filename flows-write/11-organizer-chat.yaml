@@ -1,0 +1,39 @@
+# Organizer (a tester account), REAL WRITES (test database only): message the host on the own "Test" trip, and see that
+# booking the own trip is refused. (Was 11-real-writes; the booking itself moved to 53-customer-book.)
+appId: com.khargny.app
+---
+- runFlow: ../subflows/start.yaml
+- runFlow: ../subflows/sign-in.yaml
+- runFlow: ../subflows/open-trip.yaml
+- tapOn: "Message the host"
+- extendedWaitUntil:
+    visible: "Write a message"
+    timeout: 30000
+- evalScript: ${ output.msg = 'Flow check hello ' + (Date.now() % 100000) }
+- tapOn: "Write a message"
+- inputText: ${output.msg}
+- tapOn: "Send"
+- extendedWaitUntil:
+    visible: ${output.msg}
+    timeout: 20000
+- assertNotVisible: "Couldn.t send.*"
+- takeScreenshot: organizer-own-chat-sent
+- tapOn: "Back"
+- extendedWaitUntil:
+    visible: "Message the host"
+    timeout: 20000
+- tapOn: "Book, .*"
+- extendedWaitUntil:
+    visible: "Who.s coming\\?|This is your own trip"
+    timeout: 30000
+- tapOn:
+    text: "I accept: .*"
+    optional: true
+- tapOn:
+    text: "Book 1 seat · .*"
+    optional: true
+- extendedWaitUntil:
+    visible: "This is your own trip"
+    timeout: 20000
+- assertNotVisible: "You.re booked"
+- takeScreenshot: organizer-own-booking-refused

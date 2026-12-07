@@ -1,0 +1,10 @@
+# Copied into flows/ with the write flows (walk.sh, WRITES=true). Maestro's order is otherwise random: the customer books
+# before the organizer looks for the booking, and cancels after. Flows not listed run afterwards in any order.
+executionOrder:
+  continueOnFailure: true
+  flowsOrder:
+    - 11-organizer-chat
+    - 53-customer-book
+    - 54-organizer-bookings
+    - 56-customer-cancel
+    - 57-organizer-sees-cancel

@@ -1,0 +1,157 @@
+# Organizer, REAL WRITES (test database only): empty form refused, create "Flow check trip", edit it, cancel it (tidy:
+# it stays folded under "Cancelled (n)"). The app has no hide button; a trip left by an aborted run is cancelled first.
+appId: com.khargny.app
+---
+- runFlow: ../subflows/start.yaml
+- runFlow: ../subflows/sign-in.yaml
+- runFlow: ../subflows/open-manager.yaml
+- runFlow: ../subflows/pause.yaml
+- runFlow:
+    when:
+      visible: ".*Flow check trip.*seats booked.*"
+    commands:
+      - tapOn:
+          text: ".*Flow check trip.*seats booked.*"
+          index: 0
+      - scrollUntilVisible:
+          element: "Cancel this trip"
+          centerElement: true
+          timeout: 40000
+      - tapOn: "Cancel this trip"
+      - extendedWaitUntil:
+          visible: "Trip cancelled"
+          timeout: 30000
+- scrollUntilVisible:
+    element: "New trip"
+    direction: UP
+    timeout: 30000
+- tapOn: "New trip"
+- extendedWaitUntil:
+    visible: "Title \\(English\\)"
+    timeout: 20000
+- tapOn: "Save"
+- extendedWaitUntil:
+    visible: "Fill every required field"
+    timeout: 15000
+- takeScreenshot: organizer-trip-new-refused
+- scrollUntilVisible:
+    element: "Title \\(Arabic\\)"
+    direction: UP
+    timeout: 30000
+- tapOn:
+    text: "Title \\(Arabic\\)"
+    below: "Title \\(Arabic\\)"
+- inputText: "Flow check trip"
+- pressKey: Enter
+- tapOn:
+    text: "Title \\(English\\)"
+    below: "Title \\(English\\)"
+- inputText: "Flow check trip"
+- pressKey: Enter
+- scrollUntilVisible:
+    element: "Departure city: .*"
+    centerElement: true
+    timeout: 20000
+- tapOn: "Departure city: .*"
+- tapOn: "Search for a city"
+- inputText: "maad"
+- tapOn: "Maadi"
+- extendedWaitUntil:
+    visible: "Departure city: Maadi"
+    timeout: 15000
+- tapOn: "Destination: .*"
+- extendedWaitUntil:
+    visible: "Search for a destination"
+    timeout: 20000
+- runFlow: ../subflows/pause.yaml
+# destination names are the team's data: tap the first row by position, a little lower until the sheet closes
+- tapOn:
+    point: 50%,38%
+- runFlow:
+    when:
+      visible: "Search for a destination"
+    commands:
+      - tapOn:
+          point: 50%,44%
+- runFlow:
+    when:
+      visible: "Search for a destination"
+    commands:
+      - tapOn:
+          point: 50%,50%
+- assertNotVisible: "Destination: Choose the destination"
+- scrollUntilVisible:
+    element: "Start: .*"
+    centerElement: true
+    timeout: 20000
+- tapOn: "Start: .*"
+- tapOn: "Tomorrow"
+- tapOn: "Done"
+- takeScreenshot: organizer-trip-new-picked
+- scrollUntilVisible:
+    element: "Price \\(EGP\\)"
+    centerElement: true
+    timeout: 20000
+- tapOn:
+    text: "Price \\(EGP\\)"
+    below: "Price \\(EGP\\)"
+- inputText: "100"
+- scrollUntilVisible:
+    element: "Seats"
+    centerElement: true
+    timeout: 20000
+- tapOn:
+    text: "Seats"
+    below: "Seats"
+- inputText: "5"
+- scrollUntilVisible:
+    element: "Description"
+    centerElement: true
+    timeout: 20000
+- tapOn:
+    text: "Description"
+    below: "Description"
+- inputText: "Made by the iPhone flow check."
+- tapOn: "Save"
+- extendedWaitUntil:
+    visible: "Saved"
+    timeout: 40000
+- scrollUntilVisible:
+    element: ".*Flow check trip.*seats booked.*"
+    centerElement: true
+    timeout: 40000
+- takeScreenshot: organizer-trip-created
+# edit
+- tapOn: ".*Flow check trip.*seats booked.*"
+- scrollUntilVisible:
+    element: "Seats"
+    centerElement: true
+    timeout: 40000
+- tapOn:
+    text: "Seats"
+    below: "Seats"
+- inputText: "0"
+- tapOn: "Save"
+- extendedWaitUntil:
+    visible: "Saved"
+    timeout: 40000
+- extendedWaitUntil:
+    visible: ".*Flow check trip.*0 of 50 seats booked.*"
+    timeout: 30000
+- takeScreenshot: organizer-trip-edited
+# cancel
+- tapOn: ".*Flow check trip.*seats booked.*"
+- scrollUntilVisible:
+    element: "Cancel this trip"
+    centerElement: true
+    timeout: 40000
+- tapOn: "Cancel this trip"
+- extendedWaitUntil:
+    visible: "Trip cancelled"
+    timeout: 30000
+- scrollUntilVisible:
+    element: "Cancelled \\([0-9]+\\)"
+    centerElement: true
+    timeout: 40000
+- tapOn: "Cancelled \\([0-9]+\\)"
+- takeScreenshot: organizer-trip-cancelled

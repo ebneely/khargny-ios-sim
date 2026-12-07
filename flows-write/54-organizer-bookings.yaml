@@ -1,0 +1,125 @@
+# Organizer, REAL WRITES (test database only), after 53-customer-book (skipped without the customer secrets): the booking
+# is listed, the organizer replies in its thread and from the Chat tab, replies to / reports a review when there is one,
+# a wrong scan code is refused, a notification type is flipped and flipped back.
+# The app has no confirm or cancel button for a booking on the organizer side.
+appId: com.khargny.app
+---
+- runFlow:
+    when:
+      true: ${CUSTOMER_EMAIL != ''}
+    commands:
+      - runFlow: ../subflows/start.yaml
+      - runFlow: ../subflows/sign-in.yaml
+      - runFlow: ../subflows/open-manager.yaml
+      - tapOn: "Bookings"
+      - extendedWaitUntil:
+          visible: "Test"
+          timeout: 30000
+      - tapOn: "Test"
+      - extendedWaitUntil:
+          visible: ".*Booked.*"
+          timeout: 30000
+      - takeScreenshot: organizer-bookings-new
+      - tapOn:
+          text: ".*Booked.*"
+          index: 0
+      - extendedWaitUntil:
+          visible: "Write a message"
+          timeout: 30000
+      - assertVisible: "Flow check (hello|question) .*"
+      - evalScript: ${ output.msg = 'Flow check reply ' + (Date.now() % 100000) }
+      - tapOn: "Write a message"
+      - inputText: ${output.msg}
+      - tapOn: "Send"
+      - extendedWaitUntil:
+          visible: ${output.msg}
+          timeout: 20000
+      - takeScreenshot: organizer-booking-reply
+      - tapOn: "Back|Close"
+      - tapOn: "Chat"
+      - extendedWaitUntil:
+          visible: ".*Flow check reply.*"
+          timeout: 30000
+      - takeScreenshot: organizer-chat-rows
+      - tapOn:
+          text: ".*Flow check reply.*"
+          index: 0
+      - extendedWaitUntil:
+          visible: "Write a message"
+          timeout: 30000
+      - takeScreenshot: organizer-chat-thread
+      - tapOn: "Back"
+      - tapOn: "Reviews"
+      - runFlow: ../subflows/pause.yaml
+      - runFlow:
+          when:
+            visible: "Reply"
+          commands:
+            - tapOn:
+                text: "Reply"
+                index: 0
+            - tapOn: "Write your reply"
+            - inputText: "Flow check thank you"
+            - tapOn: "Send reply"
+            - extendedWaitUntil:
+                visible: "Reply sent"
+                timeout: 20000
+            - takeScreenshot: organizer-reviews-replied
+      - runFlow:
+          when:
+            visible: "Report review"
+          commands:
+            - tapOn:
+                text: "Report review"
+                index: 0
+            - tapOn: "Something else"
+            - runFlow: ../subflows/pause.yaml
+            - takeScreenshot: organizer-reviews-reported
+      - tapOn: "Scan"
+      - runFlow: ../subflows/pause.yaml
+      - runFlow:
+          when:
+            visible: "Or paste the code"
+          commands:
+            - tapOn:
+                text: "Or paste the code"
+                index: 1
+                optional: true
+            - inputText: "5argny:flowcheck"
+            - tapOn: "Check"
+            - runFlow: ../subflows/pause.yaml
+            - takeScreenshot: organizer-scan-wrong-code
+      - tapOn:
+          text: "Back to 5argny"
+          optional: true
+      - runFlow:
+          when:
+            notVisible: "Marketplace"
+          commands:
+            - tapOn: "Account"
+            - tapOn:
+                text: "Back to 5argny"
+                index: 0
+      - tapOn: "Account"
+      - scrollUntilVisible:
+          element: "Notifications.*"
+          centerElement: true
+          timeout: 20000
+      - tapOn: "Notifications.*"
+      - runFlow: ../subflows/pause.yaml
+      - takeScreenshot: organizer-notifications
+      - tapOn: "Settings"
+      - extendedWaitUntil:
+          visible: "New booking"
+          timeout: 20000
+      - tapOn:
+          text: "New booking"
+          index: 0
+      - runFlow: ../subflows/pause.yaml
+      - tapOn:
+          text: "New booking"
+          index: 0
+      - runFlow: ../subflows/pause.yaml
+      - takeScreenshot: organizer-notifications-settings
+      - tapOn: "Close"
+      - tapOn: "Back"
