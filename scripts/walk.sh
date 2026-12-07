@@ -48,18 +48,25 @@ if ls flows/*.yaml > /dev/null 2>&1; then
   TOTAL=$(ls flows/*.yaml | wc -l | tr -d ' ')
   maestro --device "$UDID" test flows -e PHONE="$PHONE" -e EMAIL="$TEST_EMAIL" -e PASSWORD="$TEST_PASSWORD" -e CUSTOMER_EMAIL="${TEST_CUSTOMER_EMAIL:-}" -e CUSTOMER_PASSWORD="${TEST_CUSTOMER_PASSWORD:-}" --test-output-dir out/maestro > out/maestro.txt 2>&1 &
   MPID=$!
-  # Live progress in this public log: only flow file names and pass/fail, never screen text or account data.
+  # Live progress in this public log: flow names, pass/fail and each step (typed text and env values masked by flow_steps.py).
   SEEN=0
   while kill -0 "$MPID" 2> /dev/null; do
     sleep 20
     DONE=$(grep -cE '^\[(Passed|Failed)\]' out/maestro.txt 2> /dev/null || true)
     if [ "${DONE:-0}" -gt "$SEEN" ]; then
-      grep -E '^\[(Passed|Failed)\]' out/maestro.txt | sed -n "$((SEEN + 1)),${DONE}p" | sed -E 's/^\[(Passed|Failed)\] ([A-Za-z0-9._-]+).*/\1 \2/'
+      grep -E '^\[(Passed|Failed)\]' out/maestro.txt | sed -n "$((SEEN + 1)),${DONE}p" | sed -E 's/^\[(Passed|Failed)\] ([A-Za-z0-9._-]+) ?(\([^)]*\))?.*/\1 \2 \3/' |
+        while read -r RESULT NAME TOOK; do
+          echo "::group::$RESULT $NAME $TOOK"
+          CJ=$(ls out/maestro/*/"$NAME"/commands.json 2> /dev/null | head -1)
+          [ -n "$CJ" ] && python3 scripts/flow_steps.py "$CJ"
+          echo "::endgroup::"
+        done
       SEEN=$DONE
       echo "progress: $DONE/$TOTAL flows ($((DONE * 100 / TOTAL))%), failed so far: $(grep -cE '^\[Failed\]' out/maestro.txt || true)"
     fi
   done
   wait "$MPID" && echo "maestro flows passed" || echo "maestro flows failed (details in the encrypted results)"
+  [ -n "$GITHUB_STEP_SUMMARY" ] && python3 scripts/flow_steps.py --summary out/maestro >> "$GITHUB_STEP_SUMMARY" || true
 fi
 
 [ -n "$REC" ] && kill -INT "$REC" 2> /dev/null; kill "$LOG" 2> /dev/null; wait 2> /dev/null
