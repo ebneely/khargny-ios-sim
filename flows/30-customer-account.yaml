@@ -1,0 +1,136 @@
+# Customer, read only: ID card, invite and delete-account sheets (never confirmed), monetize sheet (never sent),
+# My trips, tickets, coupons, notifications and their settings, Book sheet (never confirmed), chats.
+appId: com.khargny.app
+---
+- runFlow:
+    when:
+      true: ${CUSTOMER_EMAIL != ''}
+    commands:
+      - runFlow: ../subflows/start.yaml
+      - runFlow: ../subflows/sign-in-customer.yaml
+      - assertVisible: "Your 5argny account"
+      - assertNotVisible: ".*Manage your trips.*"
+      - takeScreenshot: customer-account-top
+      - tapOn: "Show my 5argny ID"
+      - extendedWaitUntil:
+          visible: "My 5argny ID"
+          timeout: 15000
+      - takeScreenshot: customer-account-id
+      - tapOn: "Close"
+      - tapOn: "Copy the code: .*"
+      - extendedWaitUntil:
+          visible: "Code copied"
+          timeout: 10000
+      - runFlow:
+          when:
+            visible: "Have an invite code\\?"
+          commands:
+            - tapOn: "Have an invite code\\?"
+            - assertVisible: "Apply"
+            - takeScreenshot: customer-account-invite
+      - scrollUntilVisible:
+          element: "Delete account"
+          centerElement: true
+          timeout: 20000
+      - tapOn: "Delete account"
+      - extendedWaitUntil:
+          visible: "Delete your account\\?"
+          timeout: 15000
+      - assertVisible: "Delete my account"
+      - takeScreenshot: customer-account-delete-sheet
+      - tapOn: "Close"
+      - scrollUntilVisible:
+          element: "My trips"
+          centerElement: true
+          direction: UP
+          timeout: 20000
+      - tapOn: "My trips"
+      - extendedWaitUntil:
+          visible: "Upcoming"
+          timeout: 20000
+      - takeScreenshot: customer-trips-upcoming
+      - tapOn: "Past"
+      - runFlow: ../subflows/pause.yaml
+      - takeScreenshot: customer-trips-past
+      - tapOn: "Back"
+      - scrollUntilVisible:
+          element: "My tickets.*"
+          centerElement: true
+          timeout: 20000
+      - tapOn: "My tickets.*"
+      - extendedWaitUntil:
+          visible: "No tickets yet\\.|Show ticket|Past"
+          timeout: 20000
+      - takeScreenshot: customer-tickets
+      - tapOn: "Close"
+      - scrollUntilVisible:
+          element: "Coupons.*"
+          centerElement: true
+          timeout: 20000
+      - tapOn: "Coupons.*"
+      - extendedWaitUntil:
+          visible: "Active"
+          timeout: 20000
+      - assertVisible: "Used"
+      - assertVisible: "Expired"
+      - takeScreenshot: customer-coupons
+      - runFlow:
+          when:
+            notVisible: "No coupons yet.*"
+          commands:
+            - tapOn:
+                below: "Expired"
+                index: 0
+            - runFlow: ../subflows/pause.yaml
+            - takeScreenshot: customer-coupons-detail
+            - tapOn:
+                text: "Back"
+                optional: true
+      - tapOn: "Used"
+      - tapOn: "Expired"
+      - takeScreenshot: customer-coupons-expired
+      - tapOn: "Close"
+      - scrollUntilVisible:
+          element: "Notifications.*"
+          centerElement: true
+          timeout: 20000
+      - tapOn: "Notifications.*"
+      - extendedWaitUntil:
+          visible: "Settings"
+          timeout: 20000
+      - takeScreenshot: customer-notifications
+      - tapOn: "Settings"
+      - extendedWaitUntil:
+          visible: "Push notifications.*"
+          timeout: 20000
+      - takeScreenshot: customer-notifications-settings
+      - tapOn: "Close"
+      - tapOn: "Back"
+      - runFlow:
+          when:
+            visible: ".*Want to monetize with 5argny\\?.*"
+          commands:
+            - scrollUntilVisible:
+                element: ".*Want to monetize with 5argny\\?.*"
+                centerElement: true
+                timeout: 20000
+            - tapOn: ".*Want to monetize with 5argny\\?.*"
+            - extendedWaitUntil:
+                visible: "Send request"
+                timeout: 15000
+            - takeScreenshot: customer-monetize-sheet
+            - tapOn: "Close"
+      - runFlow: ../subflows/open-trip.yaml
+      - tapOn: "Book, .*"
+      - extendedWaitUntil:
+          visible: "Who.s coming\\?"
+          timeout: 30000
+      - assertVisible: "Adults \\(you included\\)"
+      - assertVisible: "Kids"
+      - assertVisible: "Total"
+      - takeScreenshot: customer-trip-book-sheet
+      - tapOn: "Close"
+      - tapOn: "Back"
+      - tapOn: "Chat"
+      - runFlow: ../subflows/pause.yaml
+      - takeScreenshot: customer-chat-list

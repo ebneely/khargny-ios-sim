@@ -1,0 +1,42 @@
+# Customer, REAL WRITES (test database only), after 54-organizer-bookings: the organizer's reply is in the chat, the
+# booking notification opens, and the booking is cancelled (tidy).
+appId: com.khargny.app
+---
+- runFlow:
+    when:
+      true: ${CUSTOMER_EMAIL != ''}
+    commands:
+      - runFlow: ../subflows/start.yaml
+      - runFlow: ../subflows/sign-in-customer.yaml
+      - tapOn: "Marketplace"
+      - tapOn: "Chat"
+      - extendedWaitUntil:
+          visible: ".*Test.*"
+          timeout: 30000
+      - takeScreenshot: customer-chat-unread
+      - tapOn: ".*Test.*"
+      - extendedWaitUntil:
+          visible: "Flow check reply.*"
+          timeout: 30000
+      - takeScreenshot: customer-chat-reply
+      - tapOn: "Back"
+      - tapOn: "Account"
+      - scrollUntilVisible:
+          element: "Notifications.*"
+          centerElement: true
+          timeout: 20000
+      - tapOn: "Notifications.*"
+      - runFlow: ../subflows/pause.yaml
+      - takeScreenshot: customer-notifications-list
+      - runFlow:
+          when:
+            visible: ".*You.re in!.*"
+          commands:
+            - tapOn:
+                text: ".*You.re in!.*"
+                index: 0
+            - runFlow: ../subflows/pause.yaml
+            - takeScreenshot: customer-notifications-opened
+            - tapOn: "Back"
+      - tapOn: "Back"
+      - runFlow: ../subflows/cancel-test-booking.yaml

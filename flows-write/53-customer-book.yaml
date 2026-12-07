@@ -1,0 +1,93 @@
+# Customer, REAL WRITES (test database only): book 1 seat on "Test", see it in My trips, message the organizer from the
+# booking and from the chat list, a second booking is refused. The booking is left for 54-organizer-bookings;
+# 56-customer-cancel takes it back. A booking left by an aborted run is cancelled first.
+appId: com.khargny.app
+---
+- runFlow:
+    when:
+      true: ${CUSTOMER_EMAIL != ''}
+    commands:
+      - runFlow: ../subflows/start.yaml
+      - runFlow: ../subflows/sign-in-customer.yaml
+      - runFlow: ../subflows/cancel-test-booking.yaml
+      - runFlow: ../subflows/open-trip.yaml
+      - tapOn: "Book, .*"
+      - extendedWaitUntil:
+          visible: "Who.s coming\\?"
+          timeout: 30000
+      - tapOn:
+          text: "I accept: .*"
+          optional: true
+      - tapOn: "Book 1 seat · .*"
+      - extendedWaitUntil:
+          visible: "You.re booked"
+          timeout: 30000
+      - takeScreenshot: customer-book-done
+      - tapOn:
+          text: "Not now"
+          optional: true
+      - tapOn: "Message the organizer"
+      - extendedWaitUntil:
+          visible: "Write a message"
+          timeout: 30000
+      - evalScript: ${ output.msg = 'Flow check hello ' + (Date.now() % 100000) }
+      - tapOn: "Write a message"
+      - inputText: ${output.msg}
+      - tapOn: "Send"
+      - extendedWaitUntil:
+          visible: ${output.msg}
+          timeout: 20000
+      - assertNotVisible: "Couldn.t send.*"
+      - takeScreenshot: customer-book-message-sent
+      - tapOn: "Close"
+      - tapOn:
+          text: "Close"
+          optional: true
+      # the same trip again: refused
+      - tapOn: "Book, .*"
+      - extendedWaitUntil:
+          visible: "Who.s coming\\?|You already booked this trip"
+          timeout: 30000
+      - tapOn:
+          text: "I accept: .*"
+          optional: true
+      - tapOn:
+          text: "Book 1 seat · .*"
+          optional: true
+      - extendedWaitUntil:
+          visible: "You already booked this trip"
+          timeout: 20000
+      - takeScreenshot: customer-book-refused-twice
+      - tapOn: "Close"
+      - tapOn: "Back"
+      - tapOn: "Account"
+      - scrollUntilVisible:
+          element: "My trips"
+          direction: UP
+          timeout: 20000
+      - tapOn: "My trips"
+      - extendedWaitUntil:
+          visible: ".*Test.*"
+          timeout: 20000
+      - takeScreenshot: customer-trips-booked
+      - tapOn: "Back"
+      # the chat list holds the thread; send from there too
+      - tapOn: "Marketplace"
+      - tapOn: "Chat"
+      - extendedWaitUntil:
+          visible: ".*Test.*Flow check.*"
+          timeout: 30000
+      - takeScreenshot: customer-chat-list-row
+      - tapOn: ".*Test.*Flow check.*"
+      - extendedWaitUntil:
+          visible: "Write a message"
+          timeout: 30000
+      - evalScript: ${ output.msg = 'Flow check question ' + (Date.now() % 100000) }
+      - tapOn: "Write a message"
+      - inputText: ${output.msg}
+      - tapOn: "Send"
+      - extendedWaitUntil:
+          visible: ${output.msg}
+          timeout: 20000
+      - takeScreenshot: customer-chat-thread
+      - tapOn: "Back"

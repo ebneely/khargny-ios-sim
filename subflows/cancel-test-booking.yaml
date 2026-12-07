@@ -1,0 +1,39 @@
+# Signed in, on the Account tab: My trips; when there is an upcoming booking of "Test", cancel it. Ends back on Account.
+appId: com.khargny.app
+---
+- scrollUntilVisible:
+    element: "My trips"
+    direction: UP
+    timeout: 20000
+- tapOn: "My trips"
+- extendedWaitUntil:
+    visible: "Upcoming"
+    timeout: 20000
+- runFlow: pause.yaml
+- runFlow:
+    when:
+      visible: ".*Test.*"
+    commands:
+      - tapOn: ".*Test.*"
+      - runFlow: pause.yaml
+      - runFlow:
+          when:
+            visible: "Cancel booking"
+          commands:
+            - tapOn: "Cancel booking"
+            - extendedWaitUntil:
+                visible: "Cancel this booking\\?"
+                timeout: 15000
+            - assertVisible: "Keep it"
+            - tapOn:
+                text: "Cancel booking"
+                below: "Cancel this booking\\?"
+            - extendedWaitUntil:
+                visible: "Booking cancelled"
+                timeout: 20000
+            - takeScreenshot: customer-trips-cancelled
+            - runFlow: pause.yaml
+      - tapOn:
+          text: "Close"
+          optional: true
+- tapOn: "Back"

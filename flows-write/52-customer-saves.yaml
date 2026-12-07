@@ -1,0 +1,160 @@
+# Customer, REAL WRITES (test database only): love / save a place (undone), a collection (create, add and remove the place,
+# public then private), notification switch flipped and flipped back, a wrong invite code (refused).
+# The collection "Flow check list" stays: the app has no way to delete a collection.
+appId: com.khargny.app
+---
+- runFlow:
+    when:
+      true: ${CUSTOMER_EMAIL != ''}
+    commands:
+      - runFlow: ../subflows/start.yaml
+      - runFlow: ../subflows/sign-in-customer.yaml
+      - runFlow: ../subflows/open-first-place.yaml
+      - tapOn: "Love"
+      - takeScreenshot: customer-place-loved
+      - tapOn: "Love"
+      - tapOn: "Save"
+      - extendedWaitUntil:
+          visible: "Saved|Removed from saved"
+          timeout: 15000
+      - takeScreenshot: customer-place-saved
+      - tapOn: "Back"
+      - tapOn: "Account"
+      - scrollUntilVisible:
+          element: "Saved"
+          direction: UP
+          timeout: 20000
+      - tapOn: "Saved"
+      - extendedWaitUntil:
+          visible: "Places"
+          timeout: 20000
+      - runFlow: ../subflows/pause.yaml
+      - takeScreenshot: customer-saved-places
+      - tapOn: "Back"
+      - runFlow: ../subflows/open-first-place.yaml
+      - tapOn: "Save"
+      - runFlow: ../subflows/pause.yaml
+      # new collection with this place in it
+      - tapOn: "More"
+      - tapOn: "New collection"
+      - extendedWaitUntil:
+          visible: "Who can see it"
+          timeout: 15000
+      - tapOn: "Collection name|Name it, like Date night"
+      - inputText: "Flow check list"
+      - tapOn: "Only me"
+      - tapOn: "Create"
+      - extendedWaitUntil:
+          visible: "Flow check list created, private"
+          timeout: 20000
+      - takeScreenshot: customer-collection-created
+      - tapOn: "More"
+      - tapOn:
+          text: ".*Flow check list.*"
+          index: 0
+      - extendedWaitUntil:
+          visible: "Removed from Flow check list"
+          timeout: 15000
+      - tapOn:
+          text: "Close"
+          optional: true
+      - tapOn: "More"
+      - tapOn:
+          text: ".*Flow check list.*"
+          index: 0
+      - extendedWaitUntil:
+          visible: "Added to Flow check list"
+          timeout: 15000
+      - tapOn:
+          text: "Close"
+          optional: true
+      - tapOn: "Back"
+      - tapOn: "Account"
+      - scrollUntilVisible:
+          element: "Saved"
+          direction: UP
+          timeout: 20000
+      - tapOn: "Saved"
+      - tapOn: "Collections"
+      - scrollUntilVisible:
+          element: "Flow check list"
+          centerElement: true
+          timeout: 20000
+      - tapOn:
+          text: "Flow check list"
+          index: 0
+      - extendedWaitUntil:
+          visible: "Public"
+          timeout: 20000
+      - tapOn: "Public"
+      - extendedWaitUntil:
+          visible: "Public. Anyone with the link can see it"
+          timeout: 15000
+      - takeScreenshot: customer-collection-public
+      - tapOn: "Share"
+      - runFlow: ../subflows/close-share.yaml
+      - tapOn: "Private"
+      - extendedWaitUntil:
+          visible: "Private. Only you can see it"
+          timeout: 15000
+      - tapOn: "Share"
+      - extendedWaitUntil:
+          visible: "Make public and share"
+          timeout: 15000
+      - takeScreenshot: customer-collection-share-private
+      - tapOn: "Close"
+      - tapOn: "Back"
+      - tapOn: "Back"
+      # a team collection, saved then removed
+      - tapOn: "Home"
+      - scrollUntilVisible:
+          element: "Collections by 5argny"
+          timeout: 90000
+      - runFlow:
+          when:
+            visible: "Save .*"
+          commands:
+            - tapOn: "Save .*"
+            - runFlow: ../subflows/pause.yaml
+            - takeScreenshot: customer-collection-team-saved
+            - tapOn: "Save .*"
+            - runFlow: ../subflows/pause.yaml
+      # a notification type off and on again
+      - tapOn: "Account"
+      - scrollUntilVisible:
+          element: "Notifications.*"
+          centerElement: true
+          timeout: 20000
+      - tapOn: "Notifications.*"
+      - tapOn: "Settings"
+      - extendedWaitUntil:
+          visible: "You.re in!"
+          timeout: 20000
+      - tapOn:
+          text: "You.re in!"
+          index: 0
+      - runFlow: ../subflows/pause.yaml
+      - takeScreenshot: customer-notifications-switched
+      - tapOn:
+          text: "You.re in!"
+          index: 0
+      - runFlow: ../subflows/pause.yaml
+      - assertNotVisible: "Didn.t save.*"
+      - tapOn: "Close"
+      - tapOn: "Back"
+      - runFlow:
+          when:
+            visible: "Have an invite code\\?"
+          commands:
+            - scrollUntilVisible:
+                element: "Have an invite code\\?"
+                centerElement: true
+                timeout: 20000
+            - tapOn: "Have an invite code\\?"
+            - tapOn: "Invite code"
+            - inputText: "NOSUCHCODE"
+            - tapOn: "Apply"
+            - extendedWaitUntil:
+                visible: "This invite code doesn.t exist"
+                timeout: 20000
+            - takeScreenshot: customer-account-invite-refused

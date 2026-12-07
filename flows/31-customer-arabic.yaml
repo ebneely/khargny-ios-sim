@@ -1,0 +1,57 @@
+# Customer in Arabic (RTL), read only: Account, My trips, Notifications, Saved, chat list, Book sheet (never confirmed).
+appId: com.khargny.app
+---
+- runFlow:
+    when:
+      true: ${CUSTOMER_EMAIL != ''}
+    commands:
+      - runFlow: ../subflows/start.yaml
+      - runFlow: ../subflows/sign-in-customer.yaml
+      - runFlow: ../subflows/arabic.yaml
+      - scrollUntilVisible:
+          element: "المحفوظ"
+          direction: UP
+          timeout: 30000
+      - takeScreenshot: arabic-customer-account
+      - tapOn: "رحلاتي"
+      - extendedWaitUntil:
+          visible: "الجاية"
+          timeout: 20000
+      - assertVisible: "اللي فاتت"
+      - takeScreenshot: arabic-customer-trips
+      - tapOn: "رجوع"
+      - scrollUntilVisible:
+          element: "الإشعارات.*"
+          centerElement: true
+          timeout: 20000
+      - tapOn: "الإشعارات.*"
+      - extendedWaitUntil:
+          visible: "الإعدادات"
+          timeout: 20000
+      - takeScreenshot: arabic-customer-notifications
+      - tapOn: "رجوع"
+      - tapOn:
+          point: 66%,94%
+      - extendedWaitUntil:
+          visible: "الرحلات"
+          timeout: 60000
+      - tapOn: "الشات"
+      - runFlow: ../subflows/pause.yaml
+      - takeScreenshot: arabic-customer-chats
+      - tapOn: "الرحلات"
+      - scrollUntilVisible:
+          element: "Test"
+          centerElement: true
+          timeout: 30000
+      - tapOn: "Test"
+      - extendedWaitUntil:
+          visible: "كلم صاحب الرحلة"
+          timeout: 30000
+      - tapOn: "احجز.*"
+      - extendedWaitUntil:
+          visible: "مين جاي؟|مين جاي\\?"
+          timeout: 30000
+      - assertVisible: "الإجمالي"
+      - takeScreenshot: arabic-customer-book-sheet
+      - tapOn: "قفل"
+      - tapOn: "رجوع"
