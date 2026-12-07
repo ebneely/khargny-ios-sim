@@ -29,7 +29,7 @@ appId: com.khargny.app
                 centerElement: true
                 timeout: 30000
             - tapOn:
-                text: "Or paste the code"
+                text: "Or paste the code.*"
                 below: "Or paste the code"
             - inputText: "5argny:flowcheck"
             - tapOn: "Check"
@@ -46,12 +46,12 @@ appId: com.khargny.app
                 timeout: 30000
             - tapOn: "Add an offer"
             - tapOn:
-                text: "Title in Arabic"
+                text: "Title in Arabic.*"
                 below: "Title in Arabic"
             - inputText: ${output.of}
             - pressKey: Enter
             - tapOn:
-                text: "Title in English"
+                text: "Title in English.*"
                 below: "Title in English"
             - inputText: ${output.of}
             - pressKey: Enter
@@ -60,14 +60,16 @@ appId: com.khargny.app
                 centerElement: true
                 timeout: 30000
             - tapOn:
-                text: "Amount"
+                text: "Amount.*"
                 below: "Amount"
             - inputText: "5"
             - scrollUntilVisible:
                 element: "Save offer"
                 centerElement: true
                 timeout: 30000
-            - tapOn: "Save offer"
+            - tapOn:
+                text: "Save offer"
+                waitToSettleTimeoutMs: 300
             - extendedWaitUntil:
                 visible: "Offer saved"
                 timeout: 40000
@@ -90,14 +92,16 @@ appId: com.khargny.app
                 centerElement: true
                 timeout: 30000
             - tapOn:
-                text: "Amount"
+                text: "Amount.*"
                 below: "Amount"
             - inputText: "0"
             - scrollUntilVisible:
                 element: "Save offer"
                 centerElement: true
                 timeout: 30000
-            - tapOn: "Save offer"
+            - tapOn:
+                text: "Save offer"
+                waitToSettleTimeoutMs: 300
             - extendedWaitUntil:
                 visible: "Offer saved"
                 timeout: 40000
@@ -112,7 +116,9 @@ appId: com.khargny.app
                 text: "Switch off"
                 below: ${output.of}
                 index: 0
-            - tapOn: "Confirm switch off"
+            - tapOn:
+                text: "Confirm switch off"
+                waitToSettleTimeoutMs: 300
             - extendedWaitUntil:
                 visible: "Offer switched off"
                 timeout: 30000
