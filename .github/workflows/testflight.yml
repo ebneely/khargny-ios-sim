@@ -28,6 +28,8 @@ jobs:
           printf '%s\n' "$SRC_AGE_KEY" > "$RUNNER_TEMP/s/k.txt"
           age -d -i "$RUNNER_TEMP/s/k.txt" "$RUNNER_TEMP/s/src.tar.gz.age" | tar -xzf - -C app
           rm -rf "$RUNNER_TEMP/s"
+          # EAS build needs a git repo; the archive has none (local only, never pushed)
+          cd app && git init -q && git add -A && git -c user.name=ci -c user.email=ci@localhost commit -qm src
       - uses: actions/setup-node@v4
         with:
           node-version: 22
