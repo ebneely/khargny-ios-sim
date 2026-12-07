@@ -1,5 +1,5 @@
 # Guest, Account: appearance, saved tabs, My trips tabs, contact validation (never sent), report a problem sheet with the
-# screenshot picker cancelled. Sign-up validation and code screen: keyboard-code.yaml. Read only.
+# photo picker cancelled. Sign-up validation and code screen: keyboard-code.yaml. Read only.
 appId: com.khargny.app
 ---
 - runFlow: ../subflows/start.yaml
@@ -46,10 +46,10 @@ appId: com.khargny.app
     timeout: 15000
 - tapOn: "Something is broken"
 - scrollUntilVisible:
-    element: "Add a screenshot"
+    element: "Add photo or video"
     centerElement: true
     timeout: 20000
-- tapOn: "Add a screenshot"
+- tapOn: "Add photo or video"
 - runFlow: ../subflows/pause.yaml
 - takeScreenshot: guest-report-picker
 - tapOn: "Cancel"
