@@ -35,16 +35,7 @@ appId: com.khargny.app
     visible: "No city matches .*"
     timeout: 20000
 - takeScreenshot: organizer-trip-city-picker
-- tapOn:
-    text: "Close"
-    below:
-      text: "Edit trip"
-    optional: true
-- runFlow:
-    when:
-      visible: "Search for a city|qqzzxx"
-    commands:
-      - tapOn: "Close"
+- tapOn: "Close"
 - tapOn: "Destination: .*"
 - extendedWaitUntil:
     visible: "Search for a destination"
