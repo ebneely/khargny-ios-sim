@@ -1,6 +1,6 @@
 # Customer, REAL WRITES (test database only): love / save a place (undone), a collection (create, add and remove the place,
 # public then private), notification switch flipped and flipped back, a wrong invite code (refused).
-# The collection "Flow check list" stays: the app has no way to delete a collection.
+# Each run leaves one collection "Flow check list <n>": the app has no way to delete a collection.
 appId: com.khargny.app
 ---
 - runFlow:
@@ -40,30 +40,31 @@ appId: com.khargny.app
       - extendedWaitUntil:
           visible: "Who can see it"
           timeout: 15000
+      - evalScript: ${ output.col = 'Flow check list ' + (Date.now() % 100000) }
       - tapOn: "Collection name|Name it, like Date night"
-      - inputText: "Flow check list"
+      - inputText: ${output.col}
       - tapOn: "Only me"
       - tapOn: "Create"
       - extendedWaitUntil:
-          visible: "Flow check list created, private"
+          visible: "${output.col} created, private"
           timeout: 20000
       - takeScreenshot: customer-collection-created
       - tapOn: "More"
       - tapOn:
-          text: ".*Flow check list.*"
+          text: ".*${output.col}.*"
           index: 0
       - extendedWaitUntil:
-          visible: "Removed from Flow check list"
+          visible: "Removed from ${output.col}"
           timeout: 15000
       - tapOn:
           text: "Close"
           optional: true
       - tapOn: "More"
       - tapOn:
-          text: ".*Flow check list.*"
+          text: ".*${output.col}.*"
           index: 0
       - extendedWaitUntil:
-          visible: "Added to Flow check list"
+          visible: "Added to ${output.col}"
           timeout: 15000
       - tapOn:
           text: "Close"
@@ -77,11 +78,11 @@ appId: com.khargny.app
       - tapOn: "Saved"
       - tapOn: "Collections"
       - scrollUntilVisible:
-          element: "Flow check list"
+          element: ${output.col}
           centerElement: true
           timeout: 20000
       - tapOn:
-          text: "Flow check list"
+          text: ${output.col}
           index: 0
       - extendedWaitUntil:
           visible: "Public"
@@ -139,7 +140,7 @@ appId: com.khargny.app
           text: "You.re in!"
           index: 0
       - runFlow: ../subflows/pause.yaml
-      - assertNotVisible: "Didn.t save.*"
+      - assertNotVisible: "Couldn.t save that.*"
       - tapOn: "Close"
       - tapOn: "Back"
       - runFlow:
