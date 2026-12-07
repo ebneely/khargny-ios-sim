@@ -1,0 +1,27 @@
+# Shared step: Account tab -> Sign in sheet -> email + password -> signed in (the Account screen shows "Sign out").
+# Needs env EMAIL and PASSWORD. The sheet fields are not in the accessibility tree (see keyboard-code.yaml), so they are
+# tapped by screen position. GUESS: sign-in shows the same first two slots as the sign-up sheet (37% email, 46% password).
+appId: com.khargny.app
+---
+- tapOn: "Account"
+- extendedWaitUntil:
+    visible: "Sign in"
+    timeout: 30000
+- tapOn: "Sign in"
+- evalScript: ${ var t = Date.now(); while (Date.now() - t < 3000) {} }
+- tapOn:
+    point: 50%,37%
+- inputText: ${EMAIL}
+- pressKey: Enter
+- evalScript: ${ var t = Date.now(); while (Date.now() - t < 1500) {} }
+- tapOn:
+    point: 50%,46%
+- inputText: ${PASSWORD}
+- pressKey: Enter
+- evalScript: ${ var t = Date.now(); while (Date.now() - t < 1500) {} }
+- takeScreenshot: sign-in-filled
+- tapOn:
+    point: 50%,94%
+- extendedWaitUntil:
+    visible: "Sign out"
+    timeout: 45000

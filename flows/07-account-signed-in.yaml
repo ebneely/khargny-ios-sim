@@ -1,0 +1,52 @@
+# Area 7a: signed in with the test account (EMAIL / PASSWORD): Account shows the profile, Saved, My trips, My tickets,
+# Notifications open and close; sign out at the end. Nothing is changed: Delete account and every Save/Send is left alone.
+appId: com.khargny.app
+---
+- launchApp:
+    clearState: true
+- runFlow: ../subflows/skip-onboarding.yaml
+- runFlow: ../subflows/sign-in.yaml
+- assertVisible: "Your 5argny account"
+- assertVisible: "Sign out"
+- assertVisible: "Saved"
+- takeScreenshot: signedin-account
+# Saved
+- tapOn: "Saved"
+- extendedWaitUntil:
+    visible: "Places"
+    timeout: 20000
+- assertVisible: "Collections"
+- takeScreenshot: signedin-saved
+- tapOn: "Back"
+# My trips
+- tapOn: "My trips"
+- extendedWaitUntil:
+    visible: "Upcoming"
+    timeout: 20000
+- assertVisible: "Past"
+- takeScreenshot: signedin-mytrips
+- tapOn: "Back"
+# My tickets (signed-in only row)
+- tapOn: "My tickets"
+- extendedWaitUntil:
+    visible: "Events you are going to|No tickets yet\\.|Show ticket"
+    timeout: 20000
+- takeScreenshot: signedin-tickets
+- tapOn: "Close"
+# Notifications
+- tapOn: "Notifications"
+- extendedWaitUntil:
+    visible: "Notifications"
+    timeout: 20000
+- takeScreenshot: signedin-notifications
+- tapOn: "Back"
+# sign out
+- scrollUntilVisible:
+    element: "Sign out"
+    direction: UP
+    timeout: 20000
+- tapOn: "Sign out"
+- extendedWaitUntil:
+    visible: "Sign in or create an account"
+    timeout: 30000
+- takeScreenshot: signedin-signed-out
