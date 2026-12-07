@@ -1,0 +1,81 @@
+# Area 5: Marketplace as a guest: Trips / Chat switch, All / Verified only, open a trip, facts, route button, Book -> sign-in. Read only.
+# B47-5 (cover not empty) can only be checked by the screenshots: the cover image has no label in the accessibility tree.
+# B47-8 (no national ID): a guest only gets the Sign in sheet, so the field must not be anywhere on screen.
+# B47-9 (Open in Maps chooser): "Open the route in Google Maps" appears only when the trip has a Maps link; the flow
+# opens it only then and expects the Which map? chooser (it fails, on purpose, while the button still jumps straight out of the app).
+appId: com.khargny.app
+---
+- launchApp:
+    clearState: true
+- runFlow: ../subflows/skip-onboarding.yaml
+- tapOn: "Marketplace"
+- extendedWaitUntil:
+    visible: "Trips"
+    timeout: 60000
+- assertVisible: "Chat"
+- assertVisible: "All"
+- assertVisible: "Verified only"
+- takeScreenshot: market-trips
+# Chat pane as guest asks to sign in
+- tapOn: "Chat"
+- assertVisible: "Sign in to chat with organizers."
+- takeScreenshot: market-chat-guest
+- tapOn: "Trips"
+# Verified only, then back to All
+- tapOn: "Verified only"
+- takeScreenshot: market-verified-only
+- tapOn: "All"
+# open trip "Test"; when it is not there, the first trip card
+- tapOn:
+    text: "Test"
+    optional: true
+- runFlow:
+    when:
+      notVisible: "Message the host"
+    commands:
+      - tapOn:
+          point: 50%,45%
+- extendedWaitUntil:
+    visible: "Message the host"
+    timeout: 30000
+- assertVisible: "Your host"
+- assertVisible: "per person"
+- takeScreenshot: market-trip-cover
+- scroll
+- takeScreenshot: market-trip-facts
+- scrollUntilVisible:
+    element: "Your host"
+    direction: UP
+    timeout: 20000
+# route button -> Google / Apple chooser (B47-9)
+- runFlow:
+    when:
+      visible: "Open the route in Google Maps"
+    commands:
+      - tapOn: "Open the route in Google Maps"
+      - extendedWaitUntil:
+          visible: "Which map\\?"
+          timeout: 15000
+      - assertVisible: "Google Maps"
+      - assertVisible: "Apple Maps"
+      - takeScreenshot: market-maps-chooser
+      - tapOn: "Close"
+# Book as a guest -> the Sign in sheet, with no national ID field
+- tapOn: "Book, .*"
+- extendedWaitUntil:
+    visible: "Sign in"
+    timeout: 20000
+- assertNotVisible: "National ID number \\(14 digits\\)"
+- takeScreenshot: market-book-guest-signin
+- tapOn: "Close"
+- assertVisible: "Message the host"
+# Message the host as a guest -> the Sign in sheet; nothing is created
+- tapOn: "Message the host"
+- extendedWaitUntil:
+    visible: "Sign in"
+    timeout: 20000
+- takeScreenshot: market-message-guest-signin
+- tapOn: "Close"
+- tapOn: "Back"
+- assertVisible: "Marketplace"
+- takeScreenshot: market-end
