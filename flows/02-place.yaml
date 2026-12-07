@@ -22,18 +22,19 @@ appId: com.khargny.app
 - extendedWaitUntil:
     visible: "Which map\\?"
     timeout: 15000
-# sheet bodies are not in the iOS accessibility tree (only the title, Close and "Bottom Sheet"): Google / Apple rows are proven by the screenshot
-- assertVisible: "Bottom Sheet"
+- assertVisible: "Google Maps"
+- assertVisible: "Apple Maps"
 - takeScreenshot: place-maps-chooser
 - tapOn: "Close"
-- assertNotVisible: "Bottom Sheet"
+- assertNotVisible: "Which map\\?"
 # Call: only when this place lists a phone; the sheet is opened and closed, "Call now" is never pressed
 - runFlow:
     when:
       visible: "Call"
     commands:
       - tapOn: "Call"
-      - assertVisible: "Bottom Sheet"
+      - assertVisible: "Call now"
+      - assertVisible: "Copy number"
       - takeScreenshot: place-call-sheet
       - tapOn: "Close"
 - tapOn: "Back"

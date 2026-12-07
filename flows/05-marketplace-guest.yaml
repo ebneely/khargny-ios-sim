@@ -56,7 +56,8 @@ appId: com.khargny.app
       - extendedWaitUntil:
           visible: "Which map\\?"
           timeout: 15000
-      - assertVisible: "Bottom Sheet"
+      - assertVisible: "Google Maps"
+      - assertVisible: "Apple Maps"
       - takeScreenshot: market-maps-chooser
       - tapOn: "Close"
 # Book as a guest -> the Sign in sheet, with no national ID field
@@ -64,6 +65,7 @@ appId: com.khargny.app
 - extendedWaitUntil:
     visible: "Sign in"
     timeout: 20000
+- assertVisible: "Password"
 - assertNotVisible: "National ID number \\(14 digits\\)"
 - takeScreenshot: market-book-guest-signin
 - tapOn: "Close"
