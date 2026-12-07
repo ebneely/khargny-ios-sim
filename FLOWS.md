@@ -5,7 +5,7 @@ with `check.ps1 -Writes`, only while the backend uses the test database.
 
 - **Guest**: not signed in.
 - **Customer**: `CUSTOMER_EMAIL` / `CUSTOMER_PASSWORD` (repo secrets `TEST_CUSTOMER_*`). Every customer flow is skipped, not failed, while they are empty.
-- **Organizer**: `EMAIL` / `PASSWORD`, owns the live trip "Test", has the Trip Manager.
+- **Organizer**: `EMAIL` / `PASSWORD`, owns the live trip "Test", has the Trip Manager and the Place Manager.
 
 **None of the new flows has run yet** (Maestro needs a Mac). Expect fixes after the first run.
 
@@ -21,6 +21,7 @@ Coverage by table rows (one row = one action or a small group of actions):
 | Guest | 46 | 53 | 7 |
 | Customer | 25 | 37 | 12 |
 | Organizer | 26 | 38 | 12 |
+| Place Manager | 26 | 33 | 7 |
 
 ## Guest
 
@@ -136,6 +137,42 @@ Coverage by table rows (one row = one action or a small group of actions):
 
 54 and 57 need the customer's booking, so they are skipped with the customer secrets empty.
 
+## Place Manager
+
+Signed in as the organizer account. Whether it already has a place, an active subscription or scan access is not known: a flow
+that lacks what it needs only takes screenshots and still passes, so read the screenshots of the first run.
+
+| Screen | Action | Flow | R/W | Asserted |
+|---|---|---|---|---|
+| Account | open the Place Manager; Trip Manager and back, Place Manager and back, normal tabs return | 58-place-switch | R | tabs, no "Back to 5argny" |
+| Add your place | pending state, search with no result, both ways, city and activity sheets, empty form refused | 59-place-add | R | messages (if no place) |
+| Add your place | send a "not listed" request | 66-place-add | W | We're reviewing your place (if no place; pos for the activity) |
+| Home | greeting, subscription, Renew to Account, setup checklist to My place | 60-place-home | R | greeting, title; buttons if shown |
+| Stats | four numbers, 7 and 30 days | 60-place-home | R | each number's label |
+| My place | the five rows | 61-place-mine | R | row titles |
+| Details | form, bad latitude refused, use current location (not saved) | 61-place-mine | R | refusal (if subscription active) |
+| Details | save a field, empty it again | 67-place-mine | W | Saved, field empty on reopen (if active) |
+| Hours | days, time sheet | 61-place-mine | R | shot (if active) |
+| Hours | close / reopen Sunday and save | 67-place-mine | W | Opening hours saved (if active) |
+| Photos | photo and video pickers cancelled, preview, frame editor closed | 61-place-mine | R | page text; the rest if shown |
+| Events | list, past fold, day sheet, cover and video pickers cancelled, empty form refused | 61-place-mine | R | Check the highlighted fields (if active) |
+| Events | add, edit, cancel | 69-place-events | W | all three toasts (if active) |
+| Request a change | the four kinds | 61-place-mine | R | options |
+| Request a change | send | 67-place-mine | W | Your request was sent |
+| Pricing | list or empty state, empty service and item forms refused, photo and video pickers cancelled | 62-place-pricing | R | refusals (item form if a service exists) |
+| Pricing | add two services, rename, reorder, delete both | 68-place-pricing | W | toasts, both gone (if active) |
+| Pricing | item without a photo | 68-place-pricing | W | A photo is required (if active) |
+| Scan | locked, requested or typed-code screen (camera denied) | 63-place-scan | R | one of the three |
+| Scan | a wrong code | 70-place-scan | W | This code can't be used (if access granted) |
+| Offers | list, day sheet, empty form refused | 63-place-scan | R | Check the highlighted fields (if access granted) |
+| Offers | add, edit, switch off | 70-place-scan | W | toasts, 50% off (if access granted) |
+| Account | subscription cards, team contact block | 64-place-account | R | headings |
+| Renew | length, payment method, proof picker cancelled, empty amount refused | 64-place-account | R | refusal (if Renew is shown) |
+| Account | "Back to 5argny", sign out | 64-place-account | R | tabs, signed-out card |
+| Arabic | account row, every tab (or Add your place), back | 65-place-arabic | R | Arabic labels |
+
+There are no reviews, replies or chats in the Place Manager.
+
 ## Not covered
 
 | POV | Action | Why |
@@ -157,11 +194,20 @@ Coverage by table rows (one row = one action or a small group of actions):
 | organizer | first-run setup, send verification documents, upload a cover or video, adjust frame | needs a new account or real files |
 | organizer | request scan access, scan a real QR, give the cash | no camera; needs an invitation and a real customer code |
 | organizer | edit profile | the app has no such screen |
-| Place Manager | the whole area | neither account has it |
+| Place Manager | send a renewal request, request scan access | one-time and the account cannot withdraw it |
+| Place Manager | upload a photo or video, save a menu item (and edit, availability, delete, frame it), event or renewal pictures | needs real files |
+| Place Manager | delete or withdraw an existing photo or video | removes media the flows cannot put back |
+| Place Manager | check a customer in, use an offer, redeem a coupon, scan a real QR | no camera; needs a real customer code |
+| Place Manager | WhatsApp / Call the team | opens the other app at once, there is no chooser to cancel |
+| Place Manager | switch between places | needs an account with two places |
+| Place Manager | read-only and declined states (inactive subscription, rejected request or renewal) | the account is in one state at a time |
 
 ## What writes leave in the test database
 
 - One trip report, correction, problem report and contact message per run.
 - One collection "Flow check list <n>" per run (the app cannot delete collections).
 - One cancelled booking, one cancelled "Flow check trip", chat messages, and any review reply or report.
+- Place Manager: one change request per run, one cancelled "Flow event <n>", one switched-off "Flow offer <n>"; one pending
+  "Flow check place" request while the account has no place. A place with no opening hours keeps the form's defaults after 67.
+  A run that stops halfway can leave "Flow service ..." headings, a live event or offer, "flowcheck" in TikTok or Sunday flipped.
 - One SMS per run from keyboard-code (not a write flow: it already ran with every check).
