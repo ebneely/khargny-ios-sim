@@ -3,6 +3,7 @@
    flow_steps.py --summary <run dir>     markdown table (for $GITHUB_STEP_SUMMARY)
 Never prints typed text or env values: inputText is always ***, and every env value (email, password, phone) is replaced by ***."""
 import json, sys, glob, os
+sys.stdout.reconfigure(encoding="utf-8")  # Arabic step text
 
 SKIP = {"defineVariablesCommand", "applyConfigurationCommand", "runFlowCommand"}
 

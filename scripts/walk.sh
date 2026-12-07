@@ -50,23 +50,32 @@ if ls flows/*.yaml > /dev/null 2>&1; then
   MPID=$!
   # Live progress in this public log: flow names, pass/fail and each step (typed text and env values masked by flow_steps.py).
   SEEN=0
+  report_new() {
+    local n
+    n=$(grep -cE '^\[(Passed|Failed)\]' out/maestro.txt 2> /dev/null || true)
+    [ "${n:-0}" -gt "$SEEN" ] || return 0
+    grep -E '^\[(Passed|Failed)\]' out/maestro.txt | sed -n "$((SEEN + 1)),${n}p" | sed -E 's/^\[(Passed|Failed)\] ([A-Za-z0-9._-]+) ?(\([^)]*\))?.*/\1 \2 \3/' |
+      while read -r RESULT NAME TOOK; do
+        echo "::group::$RESULT $NAME $TOOK"
+        CJ=
+        for _ in 1 2 3 4 5 6; do   # the step file can land a few seconds after the result line
+          CJ=$(ls out/maestro/*/"$NAME"/commands.json 2> /dev/null | head -1)
+          [ -n "$CJ" ] && break
+          sleep 5
+        done
+        if [ -n "$CJ" ]; then python3 scripts/flow_steps.py "$CJ" || echo "  (could not read the steps)"; else echo "  (no step file)"; fi
+        echo "::endgroup::"
+      done
+    SEEN=$n
+    echo "progress: $SEEN/$TOTAL flows ($((SEEN * 100 / TOTAL))%), failed so far: $(grep -cE '^\[Failed\]' out/maestro.txt || true)"
+  }
   while kill -0 "$MPID" 2> /dev/null; do
     sleep 20
-    DONE=$(grep -cE '^\[(Passed|Failed)\]' out/maestro.txt 2> /dev/null || true)
-    if [ "${DONE:-0}" -gt "$SEEN" ]; then
-      grep -E '^\[(Passed|Failed)\]' out/maestro.txt | sed -n "$((SEEN + 1)),${DONE}p" | sed -E 's/^\[(Passed|Failed)\] ([A-Za-z0-9._-]+) ?(\([^)]*\))?.*/\1 \2 \3/' |
-        while read -r RESULT NAME TOOK; do
-          echo "::group::$RESULT $NAME $TOOK"
-          CJ=$(ls out/maestro/*/"$NAME"/commands.json 2> /dev/null | head -1)
-          [ -n "$CJ" ] && python3 scripts/flow_steps.py "$CJ"
-          echo "::endgroup::"
-        done
-      SEEN=$DONE
-      echo "progress: $DONE/$TOTAL flows ($((DONE * 100 / TOTAL))%), failed so far: $(grep -cE '^\[Failed\]' out/maestro.txt || true)"
-    fi
+    report_new
   done
+  report_new   # flows that finished after the last poll
   wait "$MPID" && echo "maestro flows passed" || echo "maestro flows failed (details in the encrypted results)"
-  [ -n "$GITHUB_STEP_SUMMARY" ] && python3 scripts/flow_steps.py --summary out/maestro >> "$GITHUB_STEP_SUMMARY" || true
+  [ -n "${GITHUB_STEP_SUMMARY:-}" ] && python3 scripts/flow_steps.py --summary out/maestro >> "$GITHUB_STEP_SUMMARY" || true
 fi
 
 [ -n "$REC" ] && kill -INT "$REC" 2> /dev/null; kill "$LOG" 2> /dev/null; wait 2> /dev/null
