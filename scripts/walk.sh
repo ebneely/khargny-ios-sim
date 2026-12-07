@@ -45,8 +45,21 @@ if ls flows/*.yaml > /dev/null 2>&1; then
   xcrun simctl ui "$UDID" content_size large
   xcrun simctl ui "$UDID" appearance light
   PHONE=$(printf %s "$TEST_PHONE" | tr -dc 0-9 | sed -E 's/^(20)?0?//')   # the app adds +20 itself
-  maestro --device "$UDID" test flows -e PHONE="$PHONE" -e EMAIL="$TEST_EMAIL" -e PASSWORD="$TEST_PASSWORD" -e CUSTOMER_EMAIL="${TEST_CUSTOMER_EMAIL:-}" -e CUSTOMER_PASSWORD="${TEST_CUSTOMER_PASSWORD:-}" --test-output-dir out/maestro > out/maestro.txt 2>&1 \
-    && echo "maestro flows passed" || echo "maestro flows failed (details in the encrypted results)"
+  TOTAL=$(ls flows/*.yaml | wc -l | tr -d ' ')
+  maestro --device "$UDID" test flows -e PHONE="$PHONE" -e EMAIL="$TEST_EMAIL" -e PASSWORD="$TEST_PASSWORD" -e CUSTOMER_EMAIL="${TEST_CUSTOMER_EMAIL:-}" -e CUSTOMER_PASSWORD="${TEST_CUSTOMER_PASSWORD:-}" --test-output-dir out/maestro > out/maestro.txt 2>&1 &
+  MPID=$!
+  # Live progress in this public log: only flow file names and pass/fail, never screen text or account data.
+  SEEN=0
+  while kill -0 "$MPID" 2> /dev/null; do
+    sleep 20
+    DONE=$(grep -cE '^\[(Passed|Failed)\]' out/maestro.txt 2> /dev/null || true)
+    if [ "${DONE:-0}" -gt "$SEEN" ]; then
+      grep -E '^\[(Passed|Failed)\]' out/maestro.txt | sed -n "$((SEEN + 1)),${DONE}p" | sed -E 's/^\[(Passed|Failed)\] ([A-Za-z0-9._-]+).*/\1 \2/'
+      SEEN=$DONE
+      echo "progress: $DONE/$TOTAL flows ($((DONE * 100 / TOTAL))%), failed so far: $(grep -cE '^\[Failed\]' out/maestro.txt || true)"
+    fi
+  done
+  wait "$MPID" && echo "maestro flows passed" || echo "maestro flows failed (details in the encrypted results)"
 fi
 
 [ -n "$REC" ] && kill -INT "$REC" 2> /dev/null; kill "$LOG" 2> /dev/null; wait 2> /dev/null
