@@ -22,12 +22,12 @@ appId: com.khargny.app
             - evalScript: ${ output.ev = 'Flow event ' + (Date.now() % 100000) }
             - tapOn: "Add an event"
             - tapOn:
-                text: "Title in Arabic"
+                text: "Title in Arabic.*"
                 below: "Title in Arabic"
             - inputText: ${output.ev}
             - pressKey: Enter
             - tapOn:
-                text: "Title in English"
+                text: "Title in English.*"
                 below: "Title in English"
             - inputText: ${output.ev}
             - pressKey: Enter
@@ -36,7 +36,7 @@ appId: com.khargny.app
                 centerElement: true
                 timeout: 30000
             - tapOn:
-                text: "Description"
+                text: "Description.*"
                 below: "Description"
             - inputText: "Made by the iPhone flow check."
             - scrollUntilVisible:
@@ -50,7 +50,9 @@ appId: com.khargny.app
                 element: "Send for review"
                 centerElement: true
                 timeout: 30000
-            - tapOn: "Send for review"
+            - tapOn:
+                text: "Send for review"
+                waitToSettleTimeoutMs: 300
             - extendedWaitUntil:
                 visible: "Sent for review\\."
                 timeout: 40000
@@ -76,7 +78,9 @@ appId: com.khargny.app
                 element: "Send for review"
                 centerElement: true
                 timeout: 30000
-            - tapOn: "Send for review"
+            - tapOn:
+                text: "Send for review"
+                waitToSettleTimeoutMs: 300
             - extendedWaitUntil:
                 visible: "Sent for review\\."
                 timeout: 40000
@@ -90,7 +94,9 @@ appId: com.khargny.app
                 text: "Cancel event"
                 below: ${output.ev}
                 index: 0
-            - tapOn: "Confirm cancel"
+            - tapOn:
+                text: "Confirm cancel"
+                waitToSettleTimeoutMs: 300
             - extendedWaitUntil:
                 visible: "Event cancelled\\."
                 timeout: 30000
