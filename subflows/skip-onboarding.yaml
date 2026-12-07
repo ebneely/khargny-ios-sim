@@ -1,0 +1,20 @@
+# Shared step (not a flow: lives outside flows/ so `maestro test flows` does not run it on its own).
+# From a fresh launch: dismiss the OS location alert if it shows, Skip the intro, land on the tab bar.
+appId: com.khargny.app
+---
+- tapOn:
+    text: "Allow While Using App"
+    optional: true
+- extendedWaitUntil:
+    visible: "Skip"
+    timeout: 60000
+- tapOn: "Skip"
+- tapOn:
+    text: "Don’t Allow"
+    optional: true
+- tapOn:
+    text: "Allow While Using App"
+    optional: true
+- extendedWaitUntil:
+    visible: "Account"
+    timeout: 30000

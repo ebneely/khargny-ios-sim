@@ -1,0 +1,36 @@
+# Area 1: first launch -> intro slides -> location permission -> Home. Nothing is created.
+appId: com.khargny.app
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Where to go, right now"
+    timeout: 60000
+- assertVisible: "Skip"
+- takeScreenshot: onboarding-slide1
+- tapOn: "Next"
+- assertVisible: "Go by your mood"
+- takeScreenshot: onboarding-slide2
+- tapOn: "Next"
+- assertVisible: "Can.t decide\\? 5argny!"
+- takeScreenshot: onboarding-slide3
+- tapOn: "Next"
+- assertVisible: "Keep the good ones"
+- takeScreenshot: onboarding-slide4
+- tapOn: "Next"
+- assertVisible: "See what's near you"
+- assertVisible: "Allow location"
+- assertVisible: "Not now"
+- takeScreenshot: onboarding-slide5
+- tapOn: "Allow location"
+- tapOn:
+    text: "Allow While Using App"
+    optional: true
+- extendedWaitUntil:
+    visible: "Account"
+    timeout: 30000
+- assertVisible: "Home"
+- assertVisible: "Explore"
+- assertVisible: "Map"
+- assertVisible: "Marketplace"
+- takeScreenshot: onboarding-lands-home
