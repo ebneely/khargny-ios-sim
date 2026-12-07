@@ -7,14 +7,14 @@ appId: com.khargny.app
 - runFlow: ../subflows/open-trip.yaml
 - tapOn: "Message the host"
 - extendedWaitUntil:
-    visible: "Write a message"
+    visible: "Write a message.*"
     timeout: 30000
 - evalScript: ${ output.msg = 'Flow check hello ' + (Date.now() % 100000) }
-- tapOn: "Write a message"
+- tapOn: "Write a message.*"
 - inputText: ${output.msg}
 - tapOn: "Send"
 - extendedWaitUntil:
-    visible: ${output.msg}
+    visible: ${output.msg + '.*'}
     timeout: 20000
 - assertNotVisible: "Couldn.t send.*"
 - takeScreenshot: organizer-own-chat-sent
