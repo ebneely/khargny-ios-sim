@@ -1,0 +1,70 @@
+# Area 7b: signed in on a trip: Book shows the "Who's coming?" sheet with the total and NO national ID step (B47-8),
+# Message the host shows the chat or a clear message (B47-7). Confirm ("Book 1 seat ...") is NEVER pressed, nothing is typed.
+# Message the host calls get-or-create for the chat of that trip (an empty thread, no message): it is the thing B47-7 asks to check.
+appId: com.khargny.app
+---
+- launchApp:
+    clearState: true
+- runFlow: ../subflows/skip-onboarding.yaml
+- runFlow: ../subflows/sign-in.yaml
+- tapOn: "Marketplace"
+- extendedWaitUntil:
+    visible: "Trips"
+    timeout: 60000
+- tapOn:
+    text: "Test"
+    optional: true
+- runFlow:
+    when:
+      notVisible: "Message the host"
+    commands:
+      - tapOn:
+          point: 50%,45%
+- extendedWaitUntil:
+    visible: "Message the host"
+    timeout: 30000
+- takeScreenshot: market-in-trip
+# Book
+- tapOn: "Book, .*"
+- extendedWaitUntil:
+    visible: "Who.s coming\\?"
+    timeout: 30000
+- assertVisible: "Total"
+- assertVisible: "You pay the organizer directly. 5argny never takes your money."
+- assertVisible: "Book [0-9]+ seats? · .*"
+- assertNotVisible: "National ID number \\(14 digits\\)"
+- assertNotVisible: "Finish your profile"
+- takeScreenshot: market-book-signed-in
+- tapOn: "Close"
+- assertVisible: "Message the host"
+# Message the host: the chat, the verify gate or a clear message
+- tapOn: "Message the host"
+- extendedWaitUntil:
+    visible: "Say hello\\. Phone numbers are hidden for your safety\\.|Write a message|Couldn.t open the chat\\. Try again|Verify your phone|No chats yet.*"
+    timeout: 30000
+- takeScreenshot: market-message-host
+- runFlow:
+    when:
+      visible: "Verify your phone"
+    commands:
+      - tapOn: "Sign out"
+- runFlow:
+    when:
+      visible: "Write a message"
+    commands:
+      - tapOn: "Back"
+- runFlow:
+    when:
+      visible: "Say hello\\. Phone numbers are hidden for your safety\\."
+    commands:
+      - tapOn: "Back"
+# sign out from Account
+- tapOn: "Account"
+- scrollUntilVisible:
+    element: "Sign out"
+    direction: UP
+    timeout: 20000
+- tapOn: "Sign out"
+- extendedWaitUntil:
+    visible: "Sign in or create an account"
+    timeout: 30000
