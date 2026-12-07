@@ -3,6 +3,7 @@ appId: com.khargny.app
 ---
 - launchApp:
     clearState: true
+    clearKeychain: true
 - extendedWaitUntil:
     visible: "Where to go, right now"
     timeout: 60000

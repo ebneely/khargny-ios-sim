@@ -6,6 +6,7 @@ appId: com.khargny.app
 ---
 - launchApp:
     clearState: true
+    clearKeychain: true
 - runFlow: ../subflows/skip-onboarding.yaml
 - tapOn: "Account"
 - extendedWaitUntil:

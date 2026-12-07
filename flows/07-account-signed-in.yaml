@@ -4,6 +4,7 @@ appId: com.khargny.app
 ---
 - launchApp:
     clearState: true
+    clearKeychain: true
 - runFlow: ../subflows/skip-onboarding.yaml
 - runFlow: ../subflows/sign-in.yaml
 - assertVisible: "Your 5argny account"

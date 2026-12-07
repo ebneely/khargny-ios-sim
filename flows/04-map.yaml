@@ -4,6 +4,7 @@ appId: com.khargny.app
 ---
 - launchApp:
     clearState: true
+    clearKeychain: true
 - runFlow: ../subflows/skip-onboarding.yaml
 - tapOn: "Map"
 - evalScript: ${ var t = Date.now(); while (Date.now() - t < 10000) {} }
