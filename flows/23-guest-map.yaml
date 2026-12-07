@@ -1,0 +1,57 @@
+# Guest, Map: controls, filter pills, pick a place from search, its card, directions chooser (cancelled). Read only.
+appId: com.khargny.app
+---
+- runFlow: ../subflows/start.yaml
+- tapOn: "Map"
+- extendedWaitUntil:
+    visible: "Show where I am"
+    timeout: 60000
+- tapOn: "Zoom in"
+- tapOn: "Zoom out"
+- tapOn: "Show where I am"
+- tapOn:
+    text: "Point north"
+    optional: true
+- runFlow: ../subflows/pause.yaml
+- takeScreenshot: guest-map-controls
+- tapOn:
+    text: "Activity(, .*)?"
+    waitToSettleTimeoutMs: 1000
+- extendedWaitUntil:
+    visible: "Activities"
+    timeout: 15000
+- takeScreenshot: guest-map-activity
+- tapOn: "Close"
+- tapOn:
+    text: "All Egypt(, .*)?"
+    waitToSettleTimeoutMs: 1000
+- extendedWaitUntil:
+    visible: "City"
+    timeout: 15000
+- takeScreenshot: guest-map-city
+- tapOn: "Close"
+- tapOn: "Search places, areas, food"
+- inputText: "coffee"
+- runFlow: ../subflows/pause.yaml
+- takeScreenshot: guest-map-search
+# the first place row of the suggestions (GUESS by position: under the "Places" heading)
+- tapOn:
+    below: "Places"
+    index: 0
+- runFlow: ../subflows/pause.yaml
+- takeScreenshot: guest-map-place-card
+- runFlow:
+    when:
+      visible: "5argny! Take me there"
+    commands:
+      - tapOn: "5argny! Take me there"
+      - extendedWaitUntil:
+          visible: "Which map\\?"
+          timeout: 15000
+      - takeScreenshot: guest-map-chooser
+      - tapOn: "Close"
+      - tapOn:
+          text: "Close"
+          optional: true
+- assertVisible: "Map"
+- takeScreenshot: guest-map-end

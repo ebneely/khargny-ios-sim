@@ -1,0 +1,7 @@
+# Fresh install state, intro skipped.
+appId: com.khargny.app
+---
+- launchApp:
+    clearState: true
+    clearKeychain: true
+- runFlow: skip-onboarding.yaml

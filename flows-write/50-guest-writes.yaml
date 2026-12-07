@@ -1,0 +1,137 @@
+# Guest, REAL WRITES (test database only): love and save a place (both undone), save a team collection (undone),
+# report the Test trip, send a correction, a problem report and a contact message. The three messages and the trip
+# report stay in the test database (the app has no way to take them back).
+appId: com.khargny.app
+---
+- runFlow: ../subflows/start.yaml
+- runFlow: ../subflows/open-first-place.yaml
+- tapOn: "Love"
+- takeScreenshot: guest-place-loved
+- tapOn: "Love"
+- tapOn: "Save"
+- extendedWaitUntil:
+    visible: "Saved"
+    timeout: 15000
+- takeScreenshot: guest-place-saved
+- tapOn: "Save"
+- extendedWaitUntil:
+    visible: "Removed from saved"
+    timeout: 15000
+- takeScreenshot: guest-place-unsaved
+# correction, sent
+- repeat:
+    times: 15
+    while:
+      notVisible: ".*Suggest a correction.*"
+    commands:
+      - swipe:
+          start: 2%,75%
+          end: 2%,20%
+          duration: 300
+          waitToSettleTimeoutMs: 1000
+- tapOn: ".*Suggest a correction.*"
+- extendedWaitUntil:
+    visible: "What's not right\\?"
+    timeout: 20000
+- tapOn: "Something else"
+- scrollUntilVisible:
+    element: "Tell us what's wrong"
+    centerElement: true
+    timeout: 20000
+- tapOn:
+    text: "Tell us what's wrong"
+    index: 0
+- inputText: "Flow check correction from the iPhone"
+- tapOn: "Send to our team"
+- extendedWaitUntil:
+    visible: "Thanks. Our team will check it"
+    timeout: 30000
+- takeScreenshot: guest-correction-sent
+- runFlow: ../subflows/pause.yaml
+- tapOn: "Back"
+# team collection on Home: save, then take it back
+- tapOn: "Home"
+- scrollUntilVisible:
+    element: "Collections by 5argny"
+    timeout: 90000
+- runFlow:
+    when:
+      visible: "Save .*"
+    commands:
+      - tapOn: "Save .*"
+      - extendedWaitUntil:
+          visible: "Collection saved. Find it in Saved"
+          timeout: 15000
+      - takeScreenshot: guest-collection-saved
+      - tapOn: "Save .*"
+      - extendedWaitUntil:
+          visible: "Removed from Saved"
+          timeout: 15000
+# report the trip
+- runFlow: ../subflows/open-trip.yaml
+- tapOn: "More"
+- tapOn: "Report this trip"
+- extendedWaitUntil:
+    visible: "What is wrong\\?"
+    timeout: 15000
+- tapOn: "Something else"
+- extendedWaitUntil:
+    visible: "Thanks. Our team will look at it"
+    timeout: 20000
+- takeScreenshot: guest-trip-reported
+- tapOn: "Back"
+# report a problem, sent
+- tapOn: "Account"
+- scrollUntilVisible:
+    element: "Report a problem"
+    centerElement: true
+    timeout: 30000
+- tapOn: "Report a problem"
+- extendedWaitUntil:
+    visible: "What happened\\?"
+    timeout: 15000
+- tapOn: "An idea"
+- scrollUntilVisible:
+    element: "What you did and what you saw|Tell us more"
+    centerElement: true
+    timeout: 20000
+- tapOn:
+    below: "Tell us more"
+    index: 0
+- inputText: "Flow check report from the iPhone"
+- tapOn: "Send to our team"
+- runFlow: ../subflows/pause.yaml
+- takeScreenshot: guest-report-sent
+- assertNotVisible: "Couldn't send, try again"
+- tapOn:
+    text: "Close"
+    optional: true
+# contact us, sent
+- tapOn: "Contact us"
+- extendedWaitUntil:
+    visible: "What is it about\\?"
+    timeout: 15000
+- tapOn: "Something else"
+- scrollUntilVisible:
+    element: "Email"
+    centerElement: true
+    timeout: 20000
+- tapOn:
+    text: "Email"
+    below: "Email"
+- inputText: ${EMAIL}
+- pressKey: Enter
+- scrollUntilVisible:
+    element: "At least 10 characters"
+    centerElement: true
+    timeout: 20000
+- tapOn:
+    text: "At least 10 characters"
+    index: 0
+- inputText: "Flow check message from the iPhone"
+- tapOn: "Send message"
+- extendedWaitUntil:
+    visible: "Got it"
+    timeout: 30000
+- takeScreenshot: guest-contact-sent
+- tapOn: "Close"

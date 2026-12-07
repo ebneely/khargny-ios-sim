@@ -1,0 +1,15 @@
+# The iOS share sheet is open: close it without picking an app.
+appId: com.khargny.app
+---
+- runFlow: pause.yaml
+- tapOn:
+    text: "Close"
+    optional: true
+- runFlow:
+    when:
+      visible: "Copy"
+    commands:
+      - swipe:
+          start: 50%,55%
+          end: 50%,95%
+          duration: 300

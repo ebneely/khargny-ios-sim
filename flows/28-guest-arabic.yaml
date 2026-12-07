@@ -1,0 +1,68 @@
+# Guest in Arabic (RTL): Home, Explore, Map, Marketplace + chat, a trip, Account, Saved, My trips. Read only.
+# Native tab labels are not matched in Arabic (see 10-arabic): tabs by position.
+appId: com.khargny.app
+---
+- runFlow: ../subflows/start.yaml
+- runFlow: ../subflows/arabic.yaml
+- tapOn:
+    point: 16%,94%
+- extendedWaitUntil:
+    visible: "قريب منك"
+    timeout: 60000
+- takeScreenshot: arabic-guest-home
+- tapOn:
+    point: 33%,94%
+- extendedWaitUntil:
+    visible: "الأشهر"
+    timeout: 60000
+- assertVisible: "الأقرب"
+- takeScreenshot: arabic-guest-explore
+- tapOn: "فلاتر"
+- extendedWaitUntil:
+    visible: "لازم يكون فيه"
+    timeout: 20000
+- takeScreenshot: arabic-guest-filters
+- tapOn: "قفل"
+- tapOn:
+    point: 50%,94%
+- extendedWaitUntil:
+    visible: "وريني أنا فين"
+    timeout: 60000
+- takeScreenshot: arabic-guest-map
+- tapOn:
+    point: 66%,94%
+- extendedWaitUntil:
+    visible: "الرحلات"
+    timeout: 60000
+- tapOn: "الشات"
+- assertVisible: "سجّل دخولك عشان تكلّم المنظمين."
+- takeScreenshot: arabic-guest-chat
+- tapOn: "الرحلات"
+- scrollUntilVisible:
+    element: "Test"
+    centerElement: true
+    timeout: 30000
+- tapOn: "Test"
+- extendedWaitUntil:
+    visible: "كلم صاحب الرحلة"
+    timeout: 30000
+- takeScreenshot: arabic-guest-trip
+- tapOn: "رجوع"
+- tapOn:
+    point: 84%,94%
+- scrollUntilVisible:
+    element: "المحفوظ"
+    direction: UP
+    timeout: 30000
+- tapOn: "المحفوظ"
+- extendedWaitUntil:
+    visible: "لسه ما حفظتش حاجة"
+    timeout: 20000
+- takeScreenshot: arabic-guest-saved
+- tapOn: "رجوع"
+- tapOn: "رحلاتي"
+- extendedWaitUntil:
+    visible: "سجّل دخول علشان تشوف رحلاتك"
+    timeout: 20000
+- takeScreenshot: arabic-guest-trips
+- tapOn: "رجوع"

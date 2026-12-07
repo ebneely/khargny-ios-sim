@@ -1,0 +1,14 @@
+# Account -> العربية. The language is kept on the device; the next flow clears it.
+appId: com.khargny.app
+---
+- tapOn:
+    text: "Account"
+    waitToSettleTimeoutMs: 1000
+- scrollUntilVisible:
+    element: "العربية"
+    centerElement: true
+    timeout: 30000
+- tapOn: "العربية"
+- extendedWaitUntil:
+    visible: "اللغة"
+    timeout: 30000

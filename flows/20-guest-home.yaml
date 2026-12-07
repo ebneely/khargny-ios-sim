@@ -1,0 +1,110 @@
+# Guest, Home: Near you / map link, Surprise me sheet and a roll, "Everything to do", team collections, badges page. Read only.
+appId: com.khargny.app
+---
+- runFlow: ../subflows/start.yaml
+- tapOn: "Home"
+- extendedWaitUntil:
+    visible: "Near you"
+    timeout: 60000
+- takeScreenshot: guest-home-top
+# Surprise me: the sheet's Where and Mood choosers, one roll, then back
+- scrollUntilVisible:
+    element: "Surprise me"
+    centerElement: true
+    timeout: 40000
+- tapOn: "Surprise me"
+- extendedWaitUntil:
+    visible: "Mood, Any mood"
+    timeout: 20000
+- takeScreenshot: guest-home-surprise
+- tapOn: "Where, All Egypt"
+- extendedWaitUntil:
+    visible: "City"
+    timeout: 15000
+- takeScreenshot: guest-home-surprise-where
+- tapOn: "All Egypt"
+- extendedWaitUntil:
+    visible: "Mood, Any mood"
+    timeout: 15000
+- tapOn: "Mood, Any mood"
+- extendedWaitUntil:
+    visible: "Mood"
+    timeout: 15000
+- takeScreenshot: guest-home-surprise-mood
+- tapOn: "Close"
+- runFlow:
+    when:
+      notVisible: "Mood, Any mood"
+    commands:
+      - tapOn: "Surprise me"
+- tapOn:
+    text: "Surprise me"
+    below: "Mood, .*"
+- extendedWaitUntil:
+    visible: "Your pick"
+    timeout: 40000
+- takeScreenshot: guest-home-surprise-pick
+- tapOn: "Surprise me again"
+- extendedWaitUntil:
+    visible: "Your pick"
+    timeout: 40000
+- tapOn: "Back"
+# the activity tiles: All -> Everything to do
+- runFlow:
+    when:
+      visible: ".*[0-9]+ activities.*"
+    commands:
+      - tapOn: ".*[0-9]+ activities.*"
+      - extendedWaitUntil:
+          visible: "Everything to do"
+          timeout: 15000
+      - takeScreenshot: guest-home-everything
+      - tapOn: "Close"
+# Near you -> the map
+- scrollUntilVisible:
+    element: "See map|Show what's near me"
+    centerElement: true
+    timeout: 40000
+- tapOn: "See map|Show what's near me"
+- runFlow: ../subflows/pause.yaml
+- takeScreenshot: guest-home-near-map
+- tapOn: "Home"
+# team collections: open one, share (cancelled), back
+- scrollUntilVisible:
+    element: "Collections by 5argny"
+    timeout: 90000
+- takeScreenshot: guest-home-collections
+- runFlow:
+    when:
+      visible: "Save .*"
+    commands:
+      - tapOn:
+          below: "Collections by 5argny"
+          index: 0
+      - runFlow: ../subflows/pause.yaml
+      - takeScreenshot: guest-home-collection-open
+      - runFlow:
+          when:
+            visible: "Save collection"
+          commands:
+            - tapOn: "Share"
+            - runFlow: ../subflows/close-share.yaml
+      - tapOn:
+          text: "Back"
+          optional: true
+# badges page: a badge chip on a card is tapped twice (first tap names it)
+- tapOn: "Home"
+- runFlow:
+    when:
+      visible: ".*(Most viewed|Most saved|Prices listed|Prices checked by us|Visited by our team).*"
+    commands:
+      - tapOn: ".*(Most viewed|Most saved|Prices listed|Prices checked by us|Visited by our team).*"
+      - tapOn: ".*(Most viewed|Most saved|Prices listed|Prices checked by us|Visited by our team).*"
+      - extendedWaitUntil:
+          visible: "Badges on 5argny"
+          timeout: 20000
+      - assertVisible: "What it means"
+      - takeScreenshot: guest-badges-page
+      - scroll
+      - takeScreenshot: guest-badges-holders
+      - tapOn: "Back"

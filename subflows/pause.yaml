@@ -1,0 +1,4 @@
+# 3 s for a sheet or a list to settle.
+appId: com.khargny.app
+---
+- evalScript: ${ var t = Date.now(); while (Date.now() - t < 3000) {} }

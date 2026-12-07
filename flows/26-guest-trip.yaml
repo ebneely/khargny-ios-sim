@@ -1,0 +1,62 @@
+# Guest, trip page: share (cancelled), report sheets (not sent), Open in Maps chooser, host profile, reviews. Read only.
+appId: com.khargny.app
+---
+- runFlow: ../subflows/start.yaml
+- runFlow: ../subflows/open-trip.yaml
+- takeScreenshot: guest-trip-top
+- tapOn: "Share"
+- takeScreenshot: guest-trip-share
+- runFlow: ../subflows/close-share.yaml
+- tapOn: "More"
+- tapOn: "Report this trip"
+- extendedWaitUntil:
+    visible: "What is wrong\\?"
+    timeout: 15000
+- takeScreenshot: guest-trip-report-sheet
+- tapOn: "Close"
+- runFlow:
+    when:
+      visible: "Open in Maps"
+    commands:
+      - tapOn: "Open in Maps"
+      - extendedWaitUntil:
+          visible: "Which map\\?"
+          timeout: 15000
+      - takeScreenshot: guest-trip-maps-chooser
+      - tapOn: "Close"
+- scrollUntilVisible:
+    element: "Your host"
+    centerElement: true
+    timeout: 30000
+- tapOn:
+    below: "Your host"
+    index: 0
+- runFlow: ../subflows/pause.yaml
+- takeScreenshot: guest-host-profile
+- scroll
+- takeScreenshot: guest-host-profile-reviews
+- tapOn: "Back"
+- extendedWaitUntil:
+    visible: "Message the host"
+    timeout: 20000
+- scroll
+- scroll
+- takeScreenshot: guest-trip-reviews
+- runFlow:
+    when:
+      visible: "Report review"
+    commands:
+      - tapOn: "Report review"
+      - extendedWaitUntil:
+          visible: "Sign in to report a review"
+          timeout: 10000
+- runFlow:
+    when:
+      visible: "See all reviews"
+    commands:
+      - tapOn: "See all reviews"
+      - runFlow: ../subflows/pause.yaml
+      - takeScreenshot: guest-trip-all-reviews
+      - tapOn: "Close"
+- tapOn: "Back"
+- assertVisible: "Marketplace"

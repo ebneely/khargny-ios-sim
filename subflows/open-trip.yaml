@@ -1,0 +1,20 @@
+# Marketplace -> the live trip "Test" -> its page (Message the host visible).
+appId: com.khargny.app
+---
+- tapOn:
+    text: "Marketplace"
+    waitToSettleTimeoutMs: 1000
+- extendedWaitUntil:
+    visible: "Trips"
+    timeout: 60000
+- tapOn:
+    text: "Trips"
+    optional: true
+- scrollUntilVisible:
+    element: "Test"
+    centerElement: true
+    timeout: 30000
+- tapOn: "Test"
+- extendedWaitUntil:
+    visible: "Message the host"
+    timeout: 30000

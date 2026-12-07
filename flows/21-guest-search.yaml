@@ -1,0 +1,48 @@
+# Guest, search: zero state, suggestions, results, nothing found, clear, cancel, recent searches. Read only.
+appId: com.khargny.app
+---
+- runFlow: ../subflows/start.yaml
+- tapOn: "Home"
+- extendedWaitUntil:
+    visible: "Search places, areas, food"
+    timeout: 60000
+- tapOn:
+    text: "Search places, areas, food"
+    waitToSettleTimeoutMs: 1000
+- extendedWaitUntil:
+    visible: "Right now"
+    timeout: 20000
+- assertVisible: "Open late tonight"
+- assertVisible: "Coffee to work from"
+- takeScreenshot: guest-search-zero
+- inputText: "coffee"
+- extendedWaitUntil:
+    visible: "See everything for .coffee."
+    timeout: 20000
+- takeScreenshot: guest-search-results
+- tapOn: "Clear search"
+- inputText: "qqzzxx"
+- extendedWaitUntil:
+    visible: "Nothing for .qqzzxx. yet"
+    timeout: 20000
+- takeScreenshot: guest-search-nothing
+- tapOn: "Clear search"
+- tapOn: "Cancel"
+# a submitted word is remembered, and can be removed
+- tapOn: "Search places, areas, food"
+- inputText: "coffee"
+- pressKey: Enter
+- runFlow: ../subflows/pause.yaml
+- takeScreenshot: guest-search-submitted
+- tapOn: "Search places, areas, food|coffee"
+- tapOn:
+    text: "Clear search"
+    optional: true
+- extendedWaitUntil:
+    visible: "Recent"
+    timeout: 15000
+- takeScreenshot: guest-search-recent
+- tapOn:
+    text: "Remove"
+    optional: true
+- tapOn: "Cancel"

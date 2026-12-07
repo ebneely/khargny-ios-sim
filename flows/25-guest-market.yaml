@@ -1,0 +1,72 @@
+# Guest, Marketplace: Where / Activity / Filters sheets, apply and reset, trip search, Chat sign-in button. Read only.
+appId: com.khargny.app
+---
+- runFlow: ../subflows/start.yaml
+- tapOn: "Marketplace"
+- extendedWaitUntil:
+    visible: "Trips"
+    timeout: 60000
+- tapOn:
+    text: "Where(, .*)?"
+    waitToSettleTimeoutMs: 1000
+- extendedWaitUntil:
+    visible: "Where to\\?"
+    timeout: 15000
+- assertVisible: "Anywhere"
+- takeScreenshot: guest-market-where
+- tapOn: "Close"
+- tapOn:
+    text: "Activity(, .*)?"
+    waitToSettleTimeoutMs: 1000
+- extendedWaitUntil:
+    visible: "Day trips"
+    timeout: 15000
+- assertVisible: "Desert & safari"
+- takeScreenshot: guest-market-activity
+- tapOn: "Camping"
+- runFlow: ../subflows/pause.yaml
+- takeScreenshot: guest-market-activity-picked
+- tapOn:
+    text: "Filters(, .*)?"
+    waitToSettleTimeoutMs: 1000
+- extendedWaitUntil:
+    visible: "Price per person \\(EGP\\)"
+    timeout: 15000
+- tapOn: "This weekend"
+- tapOn: "Day trip"
+- scrollUntilVisible:
+    element: "Only trips with a free seat"
+    timeout: 20000
+- tapOn: "Only trips with a free seat.*"
+- takeScreenshot: guest-market-filters
+- tapOn: "Show [0-9]+ trips?|Show trips"
+- runFlow: ../subflows/pause.yaml
+- takeScreenshot: guest-market-filtered
+- runFlow:
+    when:
+      visible: "Clear filters"
+    commands:
+      - assertVisible: "No trips match these choices"
+      - tapOn: "Clear filters"
+- tapOn:
+    text: "Filters(, .*)?"
+- tapOn: "Reset"
+- tapOn:
+    text: "Show [0-9]+ trips?|Show trips"
+    optional: true
+# trip search from the top bar
+- tapOn: "Search places, areas, food|Search trips"
+- inputText: "Test"
+- runFlow: ../subflows/pause.yaml
+- takeScreenshot: guest-market-search
+- tapOn: "Cancel"
+# Chat pane: its Sign in button opens the sign-in sheet
+- tapOn: "Chat"
+- tapOn:
+    text: "Sign in"
+    below: "Sign in to chat with organizers."
+- extendedWaitUntil:
+    visible: "Password"
+    timeout: 20000
+- takeScreenshot: guest-market-chat-signin
+- tapOn: "Close"

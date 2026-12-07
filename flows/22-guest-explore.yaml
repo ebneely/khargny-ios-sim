@@ -1,0 +1,63 @@
+# Guest, Explore: sort, City -> Area, Activity pick, Filters apply and reset. Choices stay on the device. Read only.
+appId: com.khargny.app
+---
+- runFlow: ../subflows/start.yaml
+- tapOn:
+    text: "Explore"
+    waitToSettleTimeoutMs: 1000
+- extendedWaitUntil:
+    visible: "Popular"
+    timeout: 60000
+- takeScreenshot: guest-explore-popular
+- tapOn: "Nearest"
+- runFlow: ../subflows/pause.yaml
+- takeScreenshot: guest-explore-nearest
+- tapOn: "Popular"
+# Area pill asks for the city first
+- tapOn:
+    text: "Area(, .*)?"
+    waitToSettleTimeoutMs: 1000
+- extendedWaitUntil:
+    visible: "City"
+    timeout: 15000
+- takeScreenshot: guest-explore-city-sheet
+- tapOn: "Cairo.*"
+- extendedWaitUntil:
+    visible: "Area in Cairo"
+    timeout: 15000
+- takeScreenshot: guest-explore-area-sheet
+- tapOn: "All areas.*"
+- runFlow: ../subflows/pause.yaml
+- takeScreenshot: guest-explore-cairo
+- tapOn: "Clear location and filters"
+- runFlow: ../subflows/pause.yaml
+# Activity sheet: search an activity, Open now switch, Clear
+- tapOn:
+    text: "Activity(, .*)?"
+    waitToSettleTimeoutMs: 1000
+- extendedWaitUntil:
+    visible: "Activities"
+    timeout: 15000
+- tapOn: "Find an activity"
+- inputText: "coff"
+- pressKey: Enter
+- takeScreenshot: guest-explore-activity-search
+- tapOn: "Close"
+# Filters: Open now on, apply, then reset
+- tapOn:
+    text: "Filters"
+    waitToSettleTimeoutMs: 1000
+- extendedWaitUntil:
+    visible: "Must have"
+    timeout: 15000
+- tapOn: "Open now.*"
+- takeScreenshot: guest-explore-filters-picked
+- tapOn: "Show [0-9]+ places?|Show places"
+- extendedWaitUntil:
+    notVisible: "Must have"
+    timeout: 15000
+- takeScreenshot: guest-explore-filtered
+- tapOn: "Clear location and filters"
+- runFlow: ../subflows/pause.yaml
+- assertNotVisible: "Clear location and filters"
+- takeScreenshot: guest-explore-cleared

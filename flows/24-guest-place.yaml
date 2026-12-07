@@ -1,0 +1,81 @@
+# Guest, place page: More, Share (cancelled), copy info, route, opening hours, correction sheet (validation only,
+# photo picker cancelled, never sent), similar places. Love / Save are in flows-write/50-guest-writes.
+appId: com.khargny.app
+---
+- runFlow: ../subflows/start.yaml
+- runFlow: ../subflows/open-first-place.yaml
+- assertVisible: "Love"
+- assertVisible: "Save"
+- takeScreenshot: guest-place-top
+- tapOn: "Share"
+- takeScreenshot: guest-place-share
+- runFlow: ../subflows/close-share.yaml
+- tapOn: "More"
+- extendedWaitUntil:
+    visible: "Add to a collection"
+    timeout: 15000
+- assertVisible: "Copy link"
+- takeScreenshot: guest-place-more
+- tapOn: "Copy link"
+- extendedWaitUntil:
+    visible: "Link copied"
+    timeout: 10000
+- tapOn:
+    text: "Close"
+    optional: true
+# down the page, in the left margin (a centre swipe is taken by the views chart); each extra sheet is used when its row shows
+- repeat:
+    times: 15
+    while:
+      notVisible: ".*Suggest a correction.*"
+    commands:
+      - swipe:
+          start: 2%,75%
+          end: 2%,20%
+          duration: 300
+          waitToSettleTimeoutMs: 1000
+      - runFlow:
+          when:
+            visible: "See the route"
+          commands:
+            - tapOn: "See the route"
+            - runFlow: ../subflows/pause.yaml
+            - takeScreenshot: guest-place-route
+            - tapOn: "Close"
+      - runFlow:
+          when:
+            visible: "Show all [0-9]+"
+          commands:
+            - tapOn: "Show all [0-9]+"
+            - runFlow: ../subflows/pause.yaml
+            - takeScreenshot: guest-place-amenities
+            - tapOn: "Close"
+      - runFlow:
+          when:
+            visible: "Copy place info"
+          commands:
+            - tapOn: "Copy place info"
+            - takeScreenshot: guest-place-info-copied
+- takeScreenshot: guest-place-bottom
+- tapOn: ".*Suggest a correction.*"
+- extendedWaitUntil:
+    visible: "What's not right\\?"
+    timeout: 20000
+- tapOn: "Send to our team"
+- extendedWaitUntil:
+    visible: "Pick what's not right first"
+    timeout: 10000
+- takeScreenshot: guest-correction-validation
+- tapOn: "Opening hours"
+- scrollUntilVisible:
+    element: "Add photo or video"
+    centerElement: true
+    timeout: 20000
+- tapOn: "I was there"
+- tapOn: "Add photo or video"
+- runFlow: ../subflows/pause.yaml
+- takeScreenshot: guest-correction-picker
+- tapOn: "Cancel"
+- tapOn: "Close"
+- tapOn: "Back"
+- assertVisible: "Explore"
