@@ -37,7 +37,7 @@ appId: com.khargny.app
                 centerElement: true
                 timeout: 40000
             - tapOn:
-                text: "Latitude"
+                text: "Latitude.*"
                 below: "Latitude"
             - inputText: ".."
             - scrollUntilVisible:
