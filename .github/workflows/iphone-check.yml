@@ -24,7 +24,7 @@ permissions:
 jobs:
   iphone:
     runs-on: macos-15
-    timeout-minutes: 130
+    timeout-minutes: 330
     env:
       BUNDLE_ID: com.khargny.app
       AGE_RECIPIENT: age18kh9hhnn85xe6vc92knu4dzrhmj24uhtql9ylecvx8gk68e45agsgm5tm3
@@ -57,11 +57,13 @@ jobs:
           xcrun simctl location "$UDID" set 30.0444,31.2357 || true   # Cairo
 
       - name: Walk the variants
-        timeout-minutes: 110   # a step timeout, so the encrypt + upload steps below still run
+        timeout-minutes: 300   # a step timeout, so the encrypt + upload steps below still run
         env:
           TEST_PHONE: ${{ secrets.TEST_PHONE }}
           TEST_EMAIL: ${{ secrets.TEST_EMAIL }}
           TEST_PASSWORD: ${{ secrets.TEST_PASSWORD }}
+          TEST_CUSTOMER_EMAIL: ${{ secrets.TEST_CUSTOMER_EMAIL }}
+          TEST_CUSTOMER_PASSWORD: ${{ secrets.TEST_CUSTOMER_PASSWORD }}
           FLOWS_ONLY: ${{ inputs.flows_only }}
           WRITES: ${{ inputs.writes }}
         run: bash scripts/walk.sh

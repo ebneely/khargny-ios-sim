@@ -45,7 +45,7 @@ if ls flows/*.yaml > /dev/null 2>&1; then
   xcrun simctl ui "$UDID" content_size large
   xcrun simctl ui "$UDID" appearance light
   PHONE=$(printf %s "$TEST_PHONE" | tr -dc 0-9 | sed -E 's/^(20)?0?//')   # the app adds +20 itself
-  maestro --device "$UDID" test flows -e PHONE="$PHONE" -e EMAIL="$TEST_EMAIL" -e PASSWORD="$TEST_PASSWORD" --test-output-dir out/maestro > out/maestro.txt 2>&1 \
+  maestro --device "$UDID" test flows -e PHONE="$PHONE" -e EMAIL="$TEST_EMAIL" -e PASSWORD="$TEST_PASSWORD" -e CUSTOMER_EMAIL="${TEST_CUSTOMER_EMAIL:-}" -e CUSTOMER_PASSWORD="${TEST_CUSTOMER_PASSWORD:-}" --test-output-dir out/maestro > out/maestro.txt 2>&1 \
     && echo "maestro flows passed" || echo "maestro flows failed (details in the encrypted results)"
 fi
 
