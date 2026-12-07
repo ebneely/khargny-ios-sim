@@ -46,8 +46,7 @@ appId: com.khargny.app
     timeout: 15000
 - tapOn: "Something is broken"
 - scrollUntilVisible:
-    element: "Add photo or video"
-    centerElement: true
+    element: "Add photo or video"   # B47-18: no centerElement (last element of a sheet)
     timeout: 20000
 - tapOn: "Add photo or video"
 - runFlow: ../subflows/pause.yaml

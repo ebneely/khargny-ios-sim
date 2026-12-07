@@ -10,6 +10,10 @@ appId: com.khargny.app
 - tapOn:
     text: "Trips"
     optional: true
+# B47-15/B47-20: the search text is shared with Explore; a leftover "coffee" hides every trip
+- tapOn:
+    text: "Clear search"
+    optional: true
 - scrollUntilVisible:
     element: "Test"
     centerElement: true

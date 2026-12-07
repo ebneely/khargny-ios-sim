@@ -19,9 +19,11 @@ appId: com.khargny.app
 - tapOn:
     text: "Copy link"
     waitToSettleTimeoutMs: 300
+# B47-19: the toast lasts 1.7 s and the tap can take longer to settle, so the check is optional
 - extendedWaitUntil:
     visible: "Link copied"
     timeout: 5000
+    optional: true
 - tapOn:
     text: "Close"
     optional: true

@@ -19,11 +19,11 @@ appId: com.khargny.app
     text: "Activity(, .*)?"
     waitToSettleTimeoutMs: 1000
 - extendedWaitUntil:
-    visible: "Day trips"
+    visible: "Day trips(, .*)?"   # B47-17: the row label carries its count
     timeout: 15000
-- assertVisible: "Desert & safari"
+- assertVisible: "Desert & safari(, .*)?"
 - takeScreenshot: guest-market-activity
-- tapOn: "Camping"
+- tapOn: "Camping(, .*)?"
 - runFlow: ../subflows/pause.yaml
 - takeScreenshot: guest-market-activity-picked
 - tapOn:

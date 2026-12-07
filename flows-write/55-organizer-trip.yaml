@@ -10,12 +10,20 @@ appId: com.khargny.app
     when:
       visible: ".*Flow check trip.*seats booked.*"
     commands:
+      - runFlow: ../subflows/pause.yaml   # B47-21: let the list stop scrolling before the tap
       - tapOn:
           text: ".*Flow check trip.*seats booked.*"
           index: 0
+      - runFlow:
+          when:
+            notVisible: "Seats"
+          commands:
+            - runFlow: ../subflows/pause.yaml
+            - tapOn:
+                text: ".*Flow check trip.*seats booked.*"
+                index: 0
       - scrollUntilVisible:
-          element: "Cancel this trip"
-          centerElement: true
+          element: "Cancel this trip"   # no centerElement: it sits at the end of the sheet
           timeout: 40000
       - tapOn:
           text: "Cancel this trip"

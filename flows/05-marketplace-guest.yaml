@@ -27,15 +27,12 @@ appId: com.khargny.app
 - takeScreenshot: market-verified-only
 - tapOn: "All"
 # open trip "Test"; when it is not there, the first trip card
-- tapOn:
-    text: "Test"
-    optional: true
-- runFlow:
-    when:
-      notVisible: "Message the host"
-    commands:
-      - tapOn:
-          point: 50%,45%
+# B47-16: open trip "Test" by its card (a blind point tap hit the trip's map while it loaded)
+- scrollUntilVisible:
+    element: "Test"
+    centerElement: true
+    timeout: 30000
+- tapOn: "Test"
 - extendedWaitUntil:
     visible: "Message the host"
     timeout: 30000

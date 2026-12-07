@@ -44,15 +44,12 @@ appId: com.khargny.app
 - assertVisible: "الكل"
 - assertVisible: "الموثّقين بس"
 - takeScreenshot: ar-market
-- tapOn:
-    text: "Test"
-    optional: true
-- runFlow:
-    when:
-      notVisible: "كلم صاحب الرحلة"
-    commands:
-      - tapOn:
-          point: 50%,45%
+# B47-16: open trip "Test" by its card (a blind point tap hit the trip's map while it loaded)
+- scrollUntilVisible:
+    element: "Test"
+    centerElement: true
+    timeout: 30000
+- tapOn: "Test"
 - extendedWaitUntil:
     visible: "كلم صاحب الرحلة"
     timeout: 30000
