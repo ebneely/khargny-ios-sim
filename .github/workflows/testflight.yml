@@ -1,0 +1,60 @@
+# TestFlight build of the app on a GitHub Mac (when Codemagic is unavailable). Manual start only.
+# The app source arrives as an age-encrypted archive on a DRAFT release (tag src-<build>), decrypted with SRC_AGE_KEY.
+# Signing comes from EAS (EXPO_TOKEN); the upload uses an App Store Connect API key (ASC_*).
+# Nothing is uploaded as an artifact; keys, source and the ipa are wiped at the end. Delete the secrets, the draft
+# release and this run afterwards (the repo is public).
+name: TestFlight build
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: draft release tag holding src.tar.gz.age
+        required: true
+permissions:
+  contents: write   # read the draft release asset
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 120
+    steps:
+      - name: Get the source
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SRC_AGE_KEY: ${{ secrets.SRC_AGE_KEY }}
+        run: |
+          brew install age > /dev/null
+          mkdir -p "$RUNNER_TEMP/s" app
+          gh release download "${{ inputs.tag }}" -R "$GITHUB_REPOSITORY" -p src.tar.gz.age -D "$RUNNER_TEMP/s"
+          printf '%s\n' "$SRC_AGE_KEY" > "$RUNNER_TEMP/s/k.txt"
+          age -d -i "$RUNNER_TEMP/s/k.txt" "$RUNNER_TEMP/s/src.tar.gz.age" | tar -xzf - -C app
+          rm -rf "$RUNNER_TEMP/s"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Pick the newest Xcode
+        run: |
+          X=$(ls -d /Applications/Xcode_*.app | grep -v beta | sort -V | tail -1); sudo xcode-select -s "$X"; xcodebuild -version
+      - name: Install
+        working-directory: app
+        run: npm ci --no-audit --no-fund > /dev/null && echo installed
+      - name: Build
+        working-directory: app
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: npx -y eas-cli@latest build --local --platform ios --profile testflight --non-interactive --output "$RUNNER_TEMP/5argny.ipa"
+      - name: Submit to TestFlight
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          mkdir -p ~/.appstoreconnect/private_keys
+          printf '%s\n' "$ASC_KEY_P8" > ~/.appstoreconnect/private_keys/AuthKey_$ASC_KEY_ID.p8
+          xcrun altool --upload-app -f "$RUNNER_TEMP/5argny.ipa" -t ios --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
+          echo "Submit to TestFlight: success"
+      - name: Wipe keys, source and ipa
+        if: always()
+        run: |
+          rm -rf ~/.appstoreconnect "$RUNNER_TEMP"/* app ~/.expo
+          security list-keychains -d user | tr -d '"' | grep -v login.keychain | xargs -I{} security delete-keychain {} 2> /dev/null || true
+          echo wiped
