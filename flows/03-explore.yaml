@@ -1,0 +1,51 @@
+# Area 3: Explore: search a word, results, Where / Activity / Filters sheets (open + close), open a result. Read only.
+appId: com.khargny.app
+---
+- launchApp:
+    clearState: true
+- runFlow: ../subflows/skip-onboarding.yaml
+- tapOn: "Explore"
+- extendedWaitUntil:
+    visible: "Search places, areas, food"
+    timeout: 30000
+- takeScreenshot: explore-start
+- tapOn: "Search places, areas, food"
+- inputText: "coffee"
+- pressKey: Enter
+- evalScript: ${ var t = Date.now(); while (Date.now() - t < 5000) {} }
+- assertVisible: "Filters"
+- takeScreenshot: explore-results
+# Filters sheet
+- tapOn: "Filters"
+- extendedWaitUntil:
+    visible: "Must have"
+    timeout: 15000
+- takeScreenshot: explore-filters-open
+- tapOn: "Close"
+- assertNotVisible: "Must have"
+# Activity chip (its text is "Activity" when no activity is picked)
+- tapOn:
+    text: "Activity"
+    optional: true
+- takeScreenshot: explore-activity-open
+- tapOn:
+    text: "Close"
+    optional: true
+# Where chip: the location bar is a radio group named "Where"
+- tapOn:
+    text: "Where"
+    optional: true
+- takeScreenshot: explore-where-open
+- tapOn:
+    text: "Close"
+    optional: true
+- takeScreenshot: explore-after-sheets
+# open a result (GUESS: the first card is near 50%,55%)
+- tapOn:
+    point: 50%,55%
+- extendedWaitUntil:
+    visible: "5argny! Take me there"
+    timeout: 30000
+- takeScreenshot: explore-result-open
+- tapOn: "Back"
+- assertVisible: "Explore"
