@@ -13,6 +13,10 @@ on:
         description: Skip the variant screenshots and video; run only the Maestro flows
         type: boolean
         default: false
+      writes:
+        description: Also run flows-write/ (real bookings and chat). Only while the backend has DB_TARGET=test
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -59,6 +63,7 @@ jobs:
           TEST_EMAIL: ${{ secrets.TEST_EMAIL }}
           TEST_PASSWORD: ${{ secrets.TEST_PASSWORD }}
           FLOWS_ONLY: ${{ inputs.flows_only }}
+          WRITES: ${{ inputs.writes }}
         run: bash scripts/walk.sh
 
       - name: Encrypt the results

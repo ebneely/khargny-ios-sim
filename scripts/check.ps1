@@ -3,6 +3,7 @@
 param(
   [string]$BuildId,                                   # Codemagic build id; default = newest finished ios-simulator build
   [string]$Device = 'iPhone 16',
+  [switch]$Writes,                                    # also run flows-write/ (real writes): only while the backend has DB_TARGET=test
   [switch]$FlowsOnly,                                 # skip the variant screenshots and video (about 10 min faster)
   [string]$Repo = 'ebneely/khargny-ios-sim',
   [string]$Key = "$HOME\.khargny-ios-sim\key.txt",
@@ -29,7 +30,7 @@ $pub.url | gh secret set APP_URL -R $Repo                 # piped, never echoed
 "build $BuildId ($($b.branch)), link valid 2 h"
 
 $before = Get-Date
-gh workflow run iphone-check.yml -R $Repo -f device="$Device" -f flows_only=$($FlowsOnly.IsPresent.ToString().ToLower())
+gh workflow run iphone-check.yml -R $Repo -f device="$Device" -f flows_only=$($FlowsOnly.IsPresent.ToString().ToLower()) -f writes=$($Writes.IsPresent.ToString().ToLower())
 do { Start-Sleep 5; $run = gh run list -R $Repo -w iphone-check.yml -L 1 --json databaseId,createdAt | ConvertFrom-Json } `
   until ($run -and [datetime]$run[0].createdAt -ge $before.ToUniversalTime().AddSeconds(-30))
 $id = $run[0].databaseId

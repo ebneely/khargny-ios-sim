@@ -1,0 +1,43 @@
+# Area 11 (REAL WRITES, run only with -Writes while the backend has DB_TARGET=test):
+# signed in, book 1 seat on the Test trip, then message the organizer and see the message in the thread.
+appId: com.khargny.app
+---
+- launchApp:
+    clearState: true
+    clearKeychain: true
+- runFlow: ../subflows/skip-onboarding.yaml
+- runFlow: ../subflows/sign-in.yaml
+- tapOn: "Marketplace"
+- extendedWaitUntil:
+    visible: "Test"
+    timeout: 30000
+- tapOn: "Test"
+- extendedWaitUntil:
+    visible: "Message the host"
+    timeout: 30000
+# Book for real
+- tapOn: "Book, .*"
+- extendedWaitUntil:
+    visible: "Who.s coming\?"
+    timeout: 30000
+- tapOn:
+    text: "I accept: .*"
+    optional: true
+- tapOn: "Book 1 seat · .*"
+- extendedWaitUntil:
+    visible: "You.re booked"
+    timeout: 30000
+- takeScreenshot: write-booked
+# Message the organizer for real
+- tapOn: "Message the organizer"
+- extendedWaitUntil:
+    visible: "Write a message"
+    timeout: 30000
+- tapOn: "Write a message"
+- inputText: "Flow check hello from the iPhone"
+- tapOn: "Send"
+- extendedWaitUntil:
+    visible: "Flow check hello from the iPhone"
+    timeout: 20000
+- assertNotVisible: "Couldn.t send.*"
+- takeScreenshot: write-chat-sent

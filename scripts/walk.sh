@@ -38,6 +38,7 @@ variant ar-dark    ar ar_EG large dark
 variant en-maxtext en en_US accessibility-extra-extra-extra-large light
 fi
 
+[ "$WRITES" = true ] && cp flows-write/*.yaml flows/   # real-write flows, only against the test database
 if ls flows/*.yaml > /dev/null 2>&1; then
   curl -fsSL https://get.maestro.mobile.dev | bash > /dev/null
   export PATH="$PATH:$HOME/.maestro/bin" MAESTRO_DRIVER_STARTUP_TIMEOUT=900000   # the runner needs about 4 min to start the iOS driver
