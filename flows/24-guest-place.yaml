@@ -79,9 +79,9 @@ appId: com.khargny.app
 - assertVisible: "What's not right\\?"
 - takeScreenshot: guest-correction-validation
 - tapOn: "Opening hours"
+# no centerElement: the sheet is already at its end, so centering never succeeds (run 48109613839 failed here)
 - scrollUntilVisible:
     element: "Add photo or video"
-    centerElement: true
     timeout: 20000
 - tapOn: "I was there"
 - tapOn: "Add photo or video"
