@@ -11,7 +11,7 @@ on:
         description: draft release tag holding src.tar.gz.age
         required: true
       runner:
-        description: macos-26 has Xcode 26.6 (builds this app); macos-15-arm64 tops out at Xcode 26.3 (f355890 saw it reject expo-modules-jsi)
+        description: macos-15 (Xcode 26.3, free, schedules) or macos-26 (Xcode 26.6, often never gets a runner here)
         default: macos-26
 permissions:
   contents: write   # read the draft release asset
@@ -42,6 +42,17 @@ jobs:
       - name: Install
         working-directory: app
         run: npm ci --no-audit --no-fund > /dev/null && echo installed
+      - name: Let Xcode 26.3 compile expo-modules-jsi
+        working-directory: app
+        # Xcode 26.3's Swift rejects one capture in expo-modules-jsi 58.0.23/.24 under Swift 6 mode
+        # ("sending 'slot' risks causing data races", JavaScriptObject.swift:946); Xcode 26.6 accepts it.
+        # Swift 5 mode turns these concurrency errors into warnings; runtime code is unchanged.
+        # shortcut: drop this step once the runner has Xcode 26.6 or expo ships a fixed expo-modules-jsi.
+        run: |
+          f=node_modules/expo-modules-jsi/apple/Package.swift
+          grep -q 'swiftLanguageModes: \[.v6\]' "$f"
+          sed -i '' 's/swiftLanguageModes: \[.v6\]/swiftLanguageModes: [.v5]/' "$f"
+          grep -n swiftLanguageModes "$f"
       - name: Build
         working-directory: app
         env:
