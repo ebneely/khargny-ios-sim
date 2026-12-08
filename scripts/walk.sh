@@ -40,6 +40,9 @@ variant en-maxtext en en_US accessibility-extra-extra-extra-large light
 fi
 
 [ "$WRITES" = true ] && cp flows-write/*.yaml flows/   # real-write flows, only against the test database
+if [ -n "${ONLY:-}" ]; then   # keep only the flows whose number prefix is listed
+  for f in flows/*.yaml; do n=$(basename "$f"); keep=; for p in $ONLY; do case "$n" in "$p"-*) keep=1;; esac; done; [ -n "$keep" ] || rm "$f"; done
+fi
 if ls flows/*.yaml > /dev/null 2>&1; then
   curl -fsSL https://get.maestro.mobile.dev | bash > /dev/null
   export PATH="$PATH:$HOME/.maestro/bin" MAESTRO_DRIVER_STARTUP_TIMEOUT=900000   # the runner needs about 4 min to start the iOS driver

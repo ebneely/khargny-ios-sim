@@ -30,7 +30,7 @@ appId: com.khargny.app
     text: "Filters(, .*)?"
     waitToSettleTimeoutMs: 1000
 - extendedWaitUntil:
-    visible: "Price per person \\(EGP\\)"
+    visible: "When" # the price group shows only when matching trips have prices
     timeout: 15000
 - tapOn: "This weekend"
 - tapOn: "Day trip"

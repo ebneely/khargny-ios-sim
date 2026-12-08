@@ -17,7 +17,8 @@ appId: com.khargny.app
     timeout: 30000
 - assertVisible: "Total"
 - assertVisible: "You pay the organizer directly. 5argny never takes your money."
-- assertVisible: "Book [0-9]+ seats? · .*"
+# the tester organizes the Test trip: B48-5 blocks booking your own trip
+- assertVisible: "Book [0-9]+ seats? · .*|This is your own trip"
 - assertNotVisible: "Finish your profile"
 - assertNotVisible: "National ID number \\(14 digits\\)"
 - takeScreenshot: market-book-signed-in

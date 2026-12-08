@@ -64,7 +64,6 @@ appId: com.khargny.app
 # Near you -> the map
 - scrollUntilVisible:
     element: "See map|Show what's near me"
-    centerElement: true
     timeout: 40000
 - tapOn: "See map|Show what's near me"
 - runFlow: ../subflows/pause.yaml

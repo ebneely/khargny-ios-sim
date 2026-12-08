@@ -33,7 +33,7 @@ appId: com.khargny.app
 - tapOn: "امسح"
 - runFlow: ../subflows/pause.yaml
 - takeScreenshot: arabic-organizer-scan
-- tapOn: "حسابي"
+- tapOn: "حسابي.*" # B48-2 badge adds the unread count
 - extendedWaitUntil:
     visible: "مدير الرحلات"
     timeout: 20000

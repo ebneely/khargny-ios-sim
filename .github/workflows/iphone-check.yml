@@ -17,6 +17,9 @@ on:
         description: Also run flows-write/ (real bookings and chat). Only while the backend has DB_TARGET=test
         type: boolean
         default: false
+      only:
+        description: Run only these flows, by number prefix (space separated, e.g. "08 20 24"); empty = all
+        default: ''
       tag:
         description: Draft release tag holding the Simulator build (5argny-sim.tar.gz); empty = download APP_URL
         default: ''
@@ -73,6 +76,7 @@ jobs:
           TEST_CUSTOMER_EMAIL: ${{ secrets.TEST_CUSTOMER_EMAIL }}
           TEST_CUSTOMER_PASSWORD: ${{ secrets.TEST_CUSTOMER_PASSWORD }}
           FLOWS_ONLY: ${{ inputs.flows_only }}
+          ONLY: ${{ inputs.only }}
           WRITES: ${{ inputs.writes }}
         run: bash scripts/walk.sh
 

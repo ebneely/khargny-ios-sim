@@ -62,6 +62,11 @@ appId: com.khargny.app
     visible: "Pick what it is about first"
     timeout: 10000
 - takeScreenshot: guest-contact-validation-topic
+# the error scrolls the sheet to its end, hiding the topic rows under the header
+- swipe:
+    start: "50%, 35%"
+    end: "50%, 75%"
+- runFlow: ../subflows/pause.yaml
 - tapOn: "Suggest a place"
 - tapOn: "Send message"
 - extendedWaitUntil:

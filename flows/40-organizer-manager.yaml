@@ -121,7 +121,7 @@ appId: com.khargny.app
 - runFlow: ../subflows/pause.yaml
 # the simulator has no camera: the permission, invitation or locked screen
 - takeScreenshot: organizer-scan
-- tapOn: "Account"
+- tapOn: "Account(, .*)?" # B48-2 badge adds ", N unread"
 - extendedWaitUntil:
     visible: "Travel Manager"
     timeout: 20000
