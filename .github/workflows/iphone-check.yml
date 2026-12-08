@@ -17,12 +17,15 @@ on:
         description: Also run flows-write/ (real bookings and chat). Only while the backend has DB_TARGET=test
         type: boolean
         default: false
+      tag:
+        description: Draft release tag holding the Simulator build (5argny-sim.tar.gz); empty = download APP_URL
+        default: ''
       runner:
         description: macos-15 (Apple chip) or macos-15-intel when GitHub has no Apple-chip Macs free (the Simulator build is universal)
         default: macos-15
 
 permissions:
-  contents: read
+  contents: write   # read a draft release asset (drafts are not public)
 
 jobs:
   iphone:
@@ -37,8 +40,10 @@ jobs:
       - name: Get the app build
         env:
           APP_URL: ${{ secrets.APP_URL }}
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
         run: |
-          curl -fsSL "$APP_URL" -o app.bin
+          if [ -n "$TAG" ]; then gh release download "$TAG" -R "$GITHUB_REPOSITORY" -p '*.tar.gz' -O app.bin; else curl -fsSL "$APP_URL" -o app.bin; fi
           mkdir app
           # Codemagic may wrap the artifact in a zip; the Simulator build itself is a .tar.gz holding the .app
           if unzip -tq app.bin > /dev/null 2>&1; then unzip -q app.bin -d app; else tar -xzf app.bin -C app; fi
