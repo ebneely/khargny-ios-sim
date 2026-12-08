@@ -10,11 +10,14 @@ on:
       tag:
         description: draft release tag holding src.tar.gz.age
         required: true
+      runner:
+        description: macos-26 has Xcode 26.6 (builds this app); macos-15-arm64 tops out at Xcode 26.3 (f355890 saw it reject expo-modules-jsi)
+        default: macos-26
 permissions:
   contents: write   # read the draft release asset
 jobs:
   build:
-    runs-on: macos-26
+    runs-on: ${{ inputs.runner || 'macos-26' }}
     timeout-minutes: 120
     steps:
       - name: Get the source
