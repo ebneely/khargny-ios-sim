@@ -10,6 +10,10 @@ appId: com.khargny.app
 - tapOn: "Share"
 - takeScreenshot: guest-place-share
 - runFlow: ../subflows/close-share.yaml
+# the share sheet can still be animating away (run 48087670433, first try): wait for the page underneath
+- extendedWaitUntil:
+    visible: "More"
+    timeout: 15000
 - tapOn: "More"
 - extendedWaitUntil:
     visible: "Add to a collection"
@@ -68,9 +72,11 @@ appId: com.khargny.app
 - tapOn:
     text: "Send to our team"
     waitToSettleTimeoutMs: 300
-- extendedWaitUntil:
-    visible: "Pick what's not right first"
-    timeout: 10000
+# The "Pick what's not right first" toast lives 2.3 s; this runner's tap takes 4.6-6.7 s to return, so the toast
+# is gone before any assert starts (runs 48033325529, 48087670433). Prove the guard by its lasting effect instead:
+# nothing was sent and the sheet is still open on the issue list.
+- assertNotVisible: "Thanks. Our team will check it"
+- assertVisible: "What's not right\\?"
 - takeScreenshot: guest-correction-validation
 - tapOn: "Opening hours"
 - scrollUntilVisible:
