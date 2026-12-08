@@ -80,6 +80,9 @@ appId: com.khargny.app
 - takeScreenshot: guest-correction-validation
 - tapOn: "Opening hours"
 # no centerElement: the sheet is already at its end, so centering never succeeds (run 48109613839 failed here)
+# scroll the sheet to its end first: unscrolled, the button sits under the sticky Send bar at the screen edge,
+# counts as "visible", and the tap misses (run 48163013538: picker never opened, "Cancel" not found)
+- scroll
 - scrollUntilVisible:
     element: "Add photo or video"
     timeout: 20000
