@@ -47,12 +47,21 @@ jobs:
         # Xcode 26.3's Swift rejects one capture in expo-modules-jsi 58.0.23/.24 under Swift 6 mode
         # ("sending 'slot' risks causing data races", JavaScriptObject.swift:946); Xcode 26.6 accepts it.
         # Swift 5 mode turns these concurrency errors into warnings; runtime code is unchanged.
+        # eas build --local re-runs npm ci in its own copy, so the patch runs from EAS's eas-build-post-install hook.
         # shortcut: drop this step once the runner has Xcode 26.6 or expo ships a fixed expo-modules-jsi.
         run: |
-          f=node_modules/expo-modules-jsi/apple/Package.swift
-          grep -q 'swiftLanguageModes: \[.v6\]' "$f"
-          sed -i '' 's/swiftLanguageModes: \[.v6\]/swiftLanguageModes: [.v5]/' "$f"
-          grep -n swiftLanguageModes "$f"
+          mkdir -p scripts
+          cat > scripts/ci-jsi-swift5.cjs <<'JS'
+          const fs = require('fs');
+          const f = 'node_modules/expo-modules-jsi/apple/Package.swift';
+          const s = fs.readFileSync(f, 'utf8');
+          if (!s.includes('swiftLanguageModes: [.v6]')) throw new Error('expo-modules-jsi: swiftLanguageModes [.v6] not found');
+          fs.writeFileSync(f, s.replace('swiftLanguageModes: [.v6]', 'swiftLanguageModes: [.v5]'));
+          console.log('expo-modules-jsi: Swift 5 language mode');
+          JS
+          node -e 'const f="package.json",p=require("./"+f);p.scripts["eas-build-post-install"]="node scripts/ci-jsi-swift5.cjs";require("fs").writeFileSync(f,JSON.stringify(p,null,2)+"\n")'
+          node scripts/ci-jsi-swift5.cjs
+          git add -A && git -c user.name=ci -c user.email=ci@localhost commit -qm "ci: expo-modules-jsi Swift 5 mode"
       - name: Build
         working-directory: app
         env:
