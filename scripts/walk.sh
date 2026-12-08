@@ -73,18 +73,39 @@ if ls flows/*.yaml > /dev/null 2>&1; then
     SEEN=$n
     echo "progress: $SEEN/$TOTAL flows ($((SEEN * 100 / TOTAL))%), failed so far: $(grep -cE '^\[Failed\]' out/maestro.txt || true)"
   }
-  while kill -0 "$MPID" 2> /dev/null; do
-    sleep 20
-    report_new
-  done
+  # Watchdog: Maestro streams every command to ~/.maestro/tests/*/maestro.log (out/maestro.txt only gets a line per
+  # finished flow, and a 10-min flow is normal). No growth there for 8 min = hung: kill it so encrypt + upload still run.
+  # Not device-simulator.log: it keeps growing while the driver is dead. $3 = a hard deadline in seconds (0 = none).
+  HUNG=0
+  watch_maestro() {
+    local pid=$1 report=$2 limit=$3 last=-1 still=0 start=$SECONDS size
+    while kill -0 "$pid" 2> /dev/null; do
+      sleep 20
+      [ "$report" = 1 ] && report_new
+      size=$( { cat out/maestro*.txt; find ~/.maestro/tests -name maestro.log -exec cat {} +; } 2> /dev/null | wc -c | tr -d ' ')
+      if [ "$size" = "$last" ]; then still=$((still + 1)); else still=0; last=$size; fi
+      if [ "$still" -ge 24 ] || { [ "$limit" -gt 0 ] && [ $((SECONDS - start)) -ge "$limit" ]; }; then
+        [ "$still" -ge 24 ] && echo "HUNG: no Maestro output for 8 min" || echo "HUNG: past the $((limit / 60))-min deadline"
+        echo "last finished: $(grep -hE '^\[(Passed|Failed)\]' out/maestro*.txt 2> /dev/null | tail -1)"
+        tail -5 "$(ls -t ~/.maestro/tests/*/maestro.log 2> /dev/null | head -1)" 2> /dev/null | cut -c1-200
+        pkill -P "$pid" 2> /dev/null; kill "$pid" 2> /dev/null; pkill -f 'maestro.*test' 2> /dev/null
+        HUNG=1; break
+      fi
+    done
+  }
+  watch_maestro "$MPID" 1 0
   report_new   # flows that finished after the last poll
   wait "$MPID"; MRC=$?
+  [ "$HUNG" = 1 ] && MRC=1
   # A dead iOS driver fails every later flow at launchApp (run 47856987606): retry the failed ones once in a fresh session.
   RETRY=$(grep -E '^\[Failed\]' out/maestro.txt | sed -E 's/^\[Failed\] ([A-Za-z0-9._-]+).*/flows\/\1.yaml/' | while read -r f; do [ -f "$f" ] && echo "$f"; done)
   if [ "$MRC" -ne 0 ] && [ -n "$RETRY" ]; then
     echo "retrying $(echo "$RETRY" | wc -l | tr -d ' ') failed flows in a fresh driver session"
     # shellcheck disable=SC2086
-    maestro --device "$UDID" test $RETRY -e PHONE="$PHONE" -e EMAIL="$TEST_EMAIL" -e PASSWORD="$TEST_PASSWORD" -e CUSTOMER_EMAIL="${TEST_CUSTOMER_EMAIL:-}" -e CUSTOMER_PASSWORD="${TEST_CUSTOMER_PASSWORD:-}" --test-output-dir out/maestro-retry > out/maestro-retry.txt 2>&1; MRC=$?
+    maestro --device "$UDID" test $RETRY -e PHONE="$PHONE" -e EMAIL="$TEST_EMAIL" -e PASSWORD="$TEST_PASSWORD" -e CUSTOMER_EMAIL="${TEST_CUSTOMER_EMAIL:-}" -e CUSTOMER_PASSWORD="${TEST_CUSTOMER_PASSWORD:-}" --test-output-dir out/maestro-retry > out/maestro-retry.txt 2>&1 &
+    RPID=$!; HUNG=0
+    watch_maestro "$RPID" 0 1200   # the retry also gets a 20-min deadline
+    wait "$RPID"; MRC=$?; [ "$HUNG" = 1 ] && MRC=1
     grep -E '^\[(Passed|Failed)\]' out/maestro-retry.txt | sed -E 's/^\[(Passed|Failed)\] ([A-Za-z0-9._-]+) ?(\([^)]*\))?.*/retry: \1 \2 \3/'
     for CJ in $(grep -E '^\[Failed\]' out/maestro-retry.txt | sed -E 's/^\[Failed\] ([A-Za-z0-9._-]+).*/\1/' | while read -r n; do ls out/maestro-retry/*/"$n"/commands.json 2> /dev/null | head -1; done); do
       echo "::group::retry failed $(basename "$(dirname "$CJ")")"; python3 scripts/flow_steps.py "$CJ" || true; echo "::endgroup::"
