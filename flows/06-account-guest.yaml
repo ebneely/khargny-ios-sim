@@ -8,7 +8,7 @@ appId: com.khargny.app
     clearKeychain: true
 - runFlow: ../subflows/skip-onboarding.yaml
 - tapOn:
-    text: "Account"
+    text: "Account(, .*)?"
     waitToSettleTimeoutMs: 1000
 - extendedWaitUntil:
     visible: "Sign in or create an account"
@@ -77,7 +77,7 @@ appId: com.khargny.app
     timeout: 20000
 - tapOn: "العربية"
 - extendedWaitUntil:
-    visible: "حسابي"
+    visible: "حسابي(, .*)?"
     timeout: 20000
 - assertVisible: "اللغة"
 - assertVisible: "تسجيل الدخول"
@@ -87,5 +87,5 @@ appId: com.khargny.app
 - extendedWaitUntil:
     visible: "Language"
     timeout: 20000
-- assertVisible: "Account"
+- assertVisible: "Account(, .*)?"
 - takeScreenshot: account-english-again

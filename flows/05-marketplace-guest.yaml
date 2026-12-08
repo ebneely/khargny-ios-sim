@@ -13,12 +13,12 @@ appId: com.khargny.app
 - extendedWaitUntil:
     visible: "Trips"
     timeout: 60000
-- assertVisible: "Chat"
+- assertVisible: "Chat(, .*)?"
 - assertVisible: "All"
 - assertVisible: "Verified only"
 - takeScreenshot: market-trips
 # Chat pane as guest asks to sign in
-- tapOn: "Chat"
+- tapOn: "Chat(, .*)?"
 - assertVisible: "Sign in to chat with organizers."
 - takeScreenshot: market-chat-guest
 - tapOn: "Trips"

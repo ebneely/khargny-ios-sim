@@ -34,7 +34,7 @@ appId: com.khargny.app
 - extendedWaitUntil:
     visible: "الرحلات"
     timeout: 60000
-- tapOn: "الشات"
+- tapOn: "الشات(, .*)?"
 - assertVisible: "سجّل دخولك عشان تكلّم المنظمين."
 - takeScreenshot: arabic-guest-chat
 - tapOn: "الرحلات"

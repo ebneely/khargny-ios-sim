@@ -23,6 +23,6 @@ appId: com.khargny.app
 - assertVisible: "Home"
 - assertVisible: "Explore"
 - assertVisible: "Map"
-- assertVisible: "Account"
+- assertVisible: "Account(, .*)?"
 - assertNotVisible: "Back to 5argny"
 - takeScreenshot: place-switch-back-in-app

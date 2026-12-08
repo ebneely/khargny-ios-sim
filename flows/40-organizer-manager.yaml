@@ -7,7 +7,7 @@ appId: com.khargny.app
 - runFlow: ../subflows/sign-in.yaml
 - runFlow: ../subflows/open-manager.yaml
 - assertVisible: "Bookings"
-- assertVisible: "Chat"
+- assertVisible: "Chat(, .*)?"
 - assertVisible: "Reviews"
 - assertVisible: "Scan"
 - takeScreenshot: organizer-trips-home
@@ -89,7 +89,7 @@ appId: com.khargny.app
 - tapOn: "Test"
 - runFlow: ../subflows/pause.yaml
 - takeScreenshot: organizer-bookings
-- tapOn: "Chat"
+- tapOn: "Chat(, .*)?"
 - runFlow: ../subflows/pause.yaml
 - takeScreenshot: organizer-chat-list
 - tapOn: "Reviews"

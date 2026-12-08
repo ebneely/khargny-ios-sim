@@ -131,6 +131,6 @@ appId: com.khargny.app
       - takeScreenshot: customer-trip-book-sheet
       - tapOn: "Close"
       - tapOn: "Back"
-      - tapOn: "Chat"
+      - tapOn: "Chat(, .*)?"
       - runFlow: ../subflows/pause.yaml
       - takeScreenshot: customer-chat-list

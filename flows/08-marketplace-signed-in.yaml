@@ -27,9 +27,9 @@ appId: com.khargny.app
 # sign out from Account: the trip page is a sheet with no tab bar, go Back first
 - tapOn: "Back"
 - extendedWaitUntil:
-    visible: "Account"
+    visible: "Account(, .*)?"
     timeout: 15000
-- tapOn: "Account"
+- tapOn: "Account(, .*)?"
 - scrollUntilVisible:
     element: "Sign out"
     direction: UP

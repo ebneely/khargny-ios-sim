@@ -18,5 +18,5 @@ appId: com.khargny.app
     notVisible: "Skip"
     timeout: 30000
 - extendedWaitUntil:
-    visible: "Account"
+    visible: "Account(, .*)?"
     timeout: 30000

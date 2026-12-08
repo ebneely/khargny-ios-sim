@@ -35,7 +35,7 @@ appId: com.khargny.app
       - extendedWaitUntil:
           visible: "الرحلات"
           timeout: 60000
-      - tapOn: "الشات"
+      - tapOn: "الشات(, .*)?"
       - runFlow: ../subflows/pause.yaml
       - takeScreenshot: arabic-customer-chats
       - tapOn: "الرحلات"

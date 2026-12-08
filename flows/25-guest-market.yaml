@@ -61,7 +61,7 @@ appId: com.khargny.app
 - takeScreenshot: guest-market-search
 - tapOn: "Cancel"
 # Chat pane: its Sign in button opens the sign-in sheet
-- tapOn: "Chat"
+- tapOn: "Chat(, .*)?"
 - tapOn:
     text: "Sign in"
     below: "Sign in to chat with organizers."

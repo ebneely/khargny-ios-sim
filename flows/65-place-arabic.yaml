@@ -46,7 +46,7 @@ appId: com.khargny.app
           visible: "آخر ٧ أيام"
           timeout: 30000
       - takeScreenshot: arabic-place-stats
-      - tapOn: "حسابي"
+      - tapOn: "حسابي(, .*)?"
       - extendedWaitUntil:
           visible: "فريق خرجني معك"
           timeout: 30000

@@ -24,7 +24,7 @@ appId: com.khargny.app
 - tapOn: "الحجوزات"
 - runFlow: ../subflows/pause.yaml
 - takeScreenshot: arabic-organizer-bookings
-- tapOn: "الشات"
+- tapOn: "الشات(, .*)?"
 - runFlow: ../subflows/pause.yaml
 - takeScreenshot: arabic-organizer-chat
 - tapOn: "التقييمات"

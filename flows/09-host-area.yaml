@@ -36,9 +36,9 @@ appId: com.khargny.app
       - tapOn: "Close"
       - tapOn: "Back to 5argny"
       - extendedWaitUntil:
-          visible: "Account"
+          visible: "Account(, .*)?"
           timeout: 30000
-- tapOn: "Account"
+- tapOn: "Account(, .*)?"
 - scrollUntilVisible:
     element: "Sign out"
     direction: UP

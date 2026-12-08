@@ -35,7 +35,7 @@ appId: com.khargny.app
     text: "Allow location"
     waitToSettleTimeoutMs: 1000
 - extendedWaitUntil:
-    visible: "Account"
+    visible: "Account(, .*)?"
     timeout: 30000
 - assertVisible: "Home"
 - assertVisible: "Explore"

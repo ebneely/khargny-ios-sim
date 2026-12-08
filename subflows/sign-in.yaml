@@ -5,7 +5,7 @@
 appId: com.khargny.app
 ---
 - tapOn:
-    text: "Account"
+    text: "Account(, .*)?"
     waitToSettleTimeoutMs: 1000
 - extendedWaitUntil:
     visible: "Sign in or create an account"

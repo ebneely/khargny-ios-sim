@@ -8,7 +8,7 @@ appId: com.khargny.app
     clearState: true
     clearKeychain: true
 - runFlow: ../subflows/skip-onboarding.yaml
-- tapOn: "Account"
+- tapOn: "Account(, .*)?"
 - extendedWaitUntil:
     visible: "Language"
     timeout: 30000
@@ -17,7 +17,7 @@ appId: com.khargny.app
     timeout: 20000
 - tapOn: "العربية"
 - extendedWaitUntil:
-    visible: "حسابي"
+    visible: "حسابي(, .*)?"
     timeout: 20000
 - assertVisible: "اللغة"
 - takeScreenshot: ar-account
@@ -40,7 +40,7 @@ appId: com.khargny.app
 - extendedWaitUntil:
     visible: "الرحلات"
     timeout: 60000
-- assertVisible: "الشات"
+- assertVisible: "الشات(, .*)?"
 - assertVisible: "الكل"
 - assertVisible: "الموثّقين بس"
 - takeScreenshot: ar-market
@@ -69,5 +69,5 @@ appId: com.khargny.app
 - extendedWaitUntil:
     visible: "Language"
     timeout: 20000
-- assertVisible: "Account"
+- assertVisible: "Account(, .*)?"
 - takeScreenshot: ar-back-to-english

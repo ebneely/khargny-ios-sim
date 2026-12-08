@@ -8,7 +8,7 @@ appId: com.khargny.app
     clearState: true
     clearKeychain: true
 - runFlow: ../subflows/skip-onboarding.yaml
-- tapOn: "Account"
+- tapOn: "Account(, .*)?"
 - extendedWaitUntil:
     visible: "Create account"
     timeout: 30000

@@ -10,7 +10,7 @@ appId: com.khargny.app
     when:
       visible: "My place"
     commands:
-      - tapOn: "Account"
+      - tapOn: "Account(, .*)?"
       - extendedWaitUntil:
           visible: "The 5argny team is here to help"
           timeout: 30000
@@ -83,7 +83,7 @@ appId: com.khargny.app
           visible: "Marketplace"
           timeout: 30000
       - runFlow: ../subflows/open-place-manager.yaml
-      - tapOn: "Account"
+      - tapOn: "Account(, .*)?"
       - scrollUntilVisible:
           element: "Sign out"
           centerElement: true

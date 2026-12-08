@@ -4,7 +4,7 @@ appId: com.khargny.app
 ---
 - runFlow: ../subflows/start.yaml
 - tapOn:
-    text: "Account"
+    text: "Account(, .*)?"
     waitToSettleTimeoutMs: 1000
 - scrollUntilVisible:
     element: "Dark"
@@ -32,7 +32,7 @@ appId: com.khargny.app
 - extendedWaitUntil:
     visible: "Popular"
     timeout: 30000
-- tapOn: "Account"
+- tapOn: "Account(, .*)?"
 - tapOn:
     text: "Back"
     optional: true
