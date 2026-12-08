@@ -46,22 +46,25 @@ jobs:
         working-directory: app
         # Xcode 26.3's Swift rejects one capture in expo-modules-jsi 58.0.23/.24 under Swift 6 mode
         # ("sending 'slot' risks causing data races", JavaScriptObject.swift:946); Xcode 26.6 accepts it.
-        # Swift 5 mode turns these concurrency errors into warnings; runtime code is unchanged.
+        # Fix: the closure captures the pointer's address (an Int, Sendable) and rebuilds the same pointer.
+        # (Swift 5 mode was tried: it breaks the package's /regex/ literals and actor checks.)
         # eas build --local re-runs npm ci in its own copy, so the patch runs from EAS's eas-build-post-install hook.
         # shortcut: drop this step once the runner has Xcode 26.6 or expo ships a fixed expo-modules-jsi.
         run: |
           mkdir -p scripts
-          cat > scripts/ci-jsi-swift5.cjs <<'JS'
+          cat > scripts/ci-jsi-xcode263.cjs <<'JS'
           const fs = require('fs');
-          const f = 'node_modules/expo-modules-jsi/apple/Package.swift';
+          const f = 'node_modules/expo-modules-jsi/apple/Sources/ExpoModulesJSI/Runtime/Values/JavaScriptObject.swift';
           const s = fs.readFileSync(f, 'utf8');
-          if (!s.includes('swiftLanguageModes: [.v6]')) throw new Error('expo-modules-jsi: swiftLanguageModes [.v6] not found');
-          fs.writeFileSync(f, s.replace('swiftLanguageModes: [.v6]', 'swiftLanguageModes: [.v5]'));
-          console.log('expo-modules-jsi: Swift 5 language mode');
+          const from = '    try runtime._withUnsafeGuaranteedRef { runtime in\n      try JavaScriptActor.assumeIsolated {\n        try encode(JavaScriptValue.Slot(slot), runtime)';
+          const to = '    let slotBits = Int(bitPattern: slot)\n    try runtime._withUnsafeGuaranteedRef { runtime in\n      try JavaScriptActor.assumeIsolated {\n        try encode(JavaScriptValue.Slot(UnsafeMutablePointer<facebook.jsi.Value>(bitPattern: slotBits)!), runtime)';
+          if (s.split(from).length !== 2) throw new Error('expo-modules-jsi: JavaScriptObject.swift slot capture not found exactly once');
+          fs.writeFileSync(f, s.replace(from, to));
+          console.log('expo-modules-jsi: slot passed as its address for Xcode 26.3');
           JS
-          node -e 'const f="package.json",p=require("./"+f);p.scripts["eas-build-post-install"]="node scripts/ci-jsi-swift5.cjs";require("fs").writeFileSync(f,JSON.stringify(p,null,2)+"\n")'
-          node scripts/ci-jsi-swift5.cjs
-          git add -A && git -c user.name=ci -c user.email=ci@localhost commit -qm "ci: expo-modules-jsi Swift 5 mode"
+          node -e 'const f="package.json",p=require("./"+f);p.scripts["eas-build-post-install"]="node scripts/ci-jsi-xcode263.cjs";require("fs").writeFileSync(f,JSON.stringify(p,null,2)+"\n")'
+          node scripts/ci-jsi-xcode263.cjs
+          git add -A && git -c user.name=ci -c user.email=ci@localhost commit -qm "ci: expo-modules-jsi slot fix for Xcode 26.3"
       - name: Build
         working-directory: app
         env:
