@@ -14,7 +14,7 @@ on:
         description: age public key (age1...) the APK is encrypted to
         required: true
 permissions:
-  contents: read
+  contents: write   # read the draft release asset (drafts need write)
 jobs:
   build:
     runs-on: ubuntu-latest
