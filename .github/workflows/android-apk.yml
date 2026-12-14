@@ -1,0 +1,73 @@
+# Signed Android APK of the app on a free GitHub Linux runner (public repo). Manual start only.
+# Same steps as 06-builds/android-local/build.sh: expo prebuild + Gradle, release signed with the upload keystore.
+# The source arrives as an age-encrypted archive on a DRAFT release (tag src-<build>), decrypted with SRC_AGE_KEY.
+# The APK leaves only age-encrypted to the `recipient` public key (the private half never leaves the owner's PC).
+# Delete the secrets, the draft release and this run afterwards (the repo is public).
+name: Android APK
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: draft release tag holding src.tar.gz.age
+        required: true
+      recipient:
+        description: age public key (age1...) the APK is encrypted to
+        required: true
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Free disk space
+        run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/local/share/boost && df -h / | tail -1
+      - name: Get the source
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SRC_AGE_KEY: ${{ secrets.SRC_AGE_KEY }}
+        run: |
+          sudo apt-get install -y -qq age > /dev/null
+          mkdir -p "$RUNNER_TEMP/s" app
+          gh release download "${{ inputs.tag }}" -R "$GITHUB_REPOSITORY" -p src.tar.gz.age -D "$RUNNER_TEMP/s"
+          printf '%s\n' "$SRC_AGE_KEY" > "$RUNNER_TEMP/s/k.txt"
+          age -d -i "$RUNNER_TEMP/s/k.txt" "$RUNNER_TEMP/s/src.tar.gz.age" | tar -xzf - -C app
+          rm -rf "$RUNNER_TEMP/s"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Install and prebuild
+        working-directory: app
+        run: |
+          npm ci --no-audit --no-fund > /dev/null && echo installed
+          npx expo prebuild --platform android --clean --no-install
+      - name: Build signed APK
+        working-directory: app
+        env:
+          # the DSN EAS's preview/production profiles inject (eas.json); a plain Gradle build would ship without it
+          EXPO_PUBLIC_SENTRY_DSN: https://e1450a01641a4876a641ce482b031d9c@bugsink.5argny.com/3
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          CM_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          CM_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          CM_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          export CM_KEYSTORE_PATH="$RUNNER_TEMP/upload.jks"
+          printf '%s' "$KEYSTORE_B64" | base64 -d > "$CM_KEYSTORE_PATH"
+          node scripts/configure-android-signing.js
+          cd android
+          ./gradlew --no-daemon "-Dorg.gradle.jvmargs=-Xmx6g -XX:MaxMetaspaceSize=2g" assembleRelease
+          APK=app/build/outputs/apk/release/app-release.apk
+          ls -l "$APK" && sha256sum "$APK"
+          age -r "${{ inputs.recipient }}" -o "$RUNNER_TEMP/5argny.apk.age" "$APK"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk-encrypted
+          path: ${{ runner.temp }}/5argny.apk.age
+          retention-days: 1
+      - name: Wipe keystore and source
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/upload.jks" app && echo wiped
